@@ -1,0 +1,1452 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Past Paper Archive</title>
+<meta name="claude:search" content="A past paper archive for Cambridge IGCSE, AS and A Level, and IB Diploma, covering 2002 to 2026, with filters, a question and mark scheme viewer, and a randomized timed mock test generator. Students configure a mock paper, sit it under a countdown timer, then see mark schemes and self-grade their score. An Author tab lets editors upload question paper and mark scheme PDFs. Looks like an exam booklet workspace with blue ink and red examiner marks.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap">
+<style>
+/* =====================================================================
+   DESIGN TOKENS
+   Layout concept: one desk, two surfaces. The archive is a ledger of
+   papers; the exam is a booklet. Blue is the student's ink, red is the
+   examiner's pen (used only for marks and urgency).
+   ===================================================================== */
+:root{
+  --bg:#F2F5F8; --surface:#FFFFFF; --surface-2:#E8EDF2; --ink:#15212C; --muted:#52606E; --line:#D3DBE3;
+  --accent:#1D4E8F; --accent-ink:#FFFFFF; --accent-soft:#DCE8F6;
+  --mark:#B3261E; --mark-soft:#FBE4E2;
+  --ok:#1B7A4B; --ok-soft:#DDF1E5; --warn:#8A5600; --warn-soft:#FBEBCB; --crit:#B3261E; --crit-soft:#FBE4E2;
+  --shadow:0 12px 40px rgba(21,33,44,.18);
+  --f-serif:'IBM Plex Serif',Georgia,'Times New Roman',serif;
+  --f-sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141A; --surface:#161F28; --surface-2:#1E2A35; --ink:#E6ECF1; --muted:#9AA9B7; --line:#2B3946;
+    --accent:#86B6F2; --accent-ink:#0B1620; --accent-soft:#1D3350;
+    --mark:#FF8F86; --mark-soft:#3A1E1D;
+    --ok:#62C894; --ok-soft:#173326; --warn:#F2B24C; --warn-soft:#3A2D12; --crit:#FF7A72; --crit-soft:#3A1E1D;
+    --shadow:0 12px 40px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --surface:#161F28; --surface-2:#1E2A35; --ink:#E6ECF1; --muted:#9AA9B7; --line:#2B3946;
+  --accent:#86B6F2; --accent-ink:#0B1620; --accent-soft:#1D3350;
+  --mark:#FF8F86; --mark-soft:#3A1E1D;
+  --ok:#62C894; --ok-soft:#173326; --warn:#F2B24C; --warn-soft:#3A2D12; --crit:#FF7A72; --crit-soft:#3A1E1D;
+  --shadow:0 12px 40px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-sans);margin:0;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-serif);font-weight:600;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);padding:.05em .35em;border-radius:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:1.1em;height:1.1em;flex:none;vertical-align:-.15em}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- buttons & form atoms ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:38px;padding:0 14px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--line)}
+.btn.danger{color:var(--crit);border-color:var(--crit)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:.4em;min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:hover{border-color:var(--accent)}
+.field{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.input,select.input{min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);width:100%}
+textarea.input{padding:10px 12px;min-height:150px;resize:vertical;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.mono{font-family:var(--f-mono)}
+.muted{color:var(--muted)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap;padding-block:6px}
+.brand{font-family:var(--f-serif);font-weight:600;font-size:1.1rem;display:flex;align-items:baseline;gap:8px}
+.brand small{font:500 11px var(--f-mono);color:var(--muted);letter-spacing:.04em}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:var(--r);font-weight:500;color:var(--muted)}
+.tab[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.tab:hover{color:var(--ink)}
+body[data-mode="exam"] .topbar{display:none}
+
+/* ---------- archive ---------- */
+.archive{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;padding-block:20px 64px;align-items:start}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.filters summary{list-style:none;padding:12px 14px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.filters summary::-webkit-details-marker{display:none}
+.filters .body{padding:2px 14px 16px;display:flex;flex-direction:column;gap:16px}
+.searchbox{position:relative}
+.searchbox .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.searchbox .input{padding-left:32px}
+.kbd{font:500 11px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--muted);background:var(--surface-2)}
+.notice{font-size:13px;color:var(--muted);border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:0 var(--r) var(--r) 0}
+.resultbar{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 10px}
+.resultbar h2{font-size:1.15rem}
+.plist{display:flex;flex-direction:column;gap:8px}
+.paper{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r)}
+.paper:hover{border-color:var(--accent)}
+.p-code{font:600 14px var(--f-mono);overflow-wrap:anywhere}
+.p-meta{grid-column:1;font-size:13px;color:var(--muted)}
+.p-tags{grid-column:2;grid-row:1 / span 2;align-self:center;display:flex;gap:6px}
+.empty{padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+
+/* ---------- drawer viewer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,18,26,.5);z-index:40;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .2s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);z-index:50;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer.on{transform:none;visibility:visible;transition:transform .22s ease}
+.drawer header{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer header .t{flex:1;min-width:0}
+.drawer .scroll{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px;flex:1}
+.qtabs{display:flex;gap:6px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qno{font:600 1.05rem var(--f-serif)}
+.marks{font:500 13px var(--f-mono);color:var(--muted)}
+.stem{font-family:var(--f-serif);font-size:1.02rem;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.stem pre.code,pre.code{font:13.5px/1.55 var(--f-mono);background:var(--surface-2);padding:10px 12px;border-radius:var(--r);overflow-x:auto;white-space:pre;margin:8px 0}
+.switch{display:flex;align-items:center;gap:10px;background:transparent;border:0;padding:0;font-weight:500}
+.switch .trk{width:38px;height:22px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);position:relative;transition:background .15s}
+.switch .trk::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.switch[aria-checked="true"] .trk{background:var(--mark-soft);border-color:var(--mark)}
+.switch[aria-checked="true"] .trk::after{transform:translateX(16px);background:var(--mark)}
+.ms{border:1px solid var(--mark);border-radius:var(--r);overflow:hidden}
+.ms h4{font:600 12px var(--f-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mark);background:var(--mark-soft);padding:8px 12px;display:flex;justify-content:space-between;gap:8px}
+.msrow{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:9px 12px;border-top:1px solid var(--line);align-items:start}
+.msrow:first-of-type{border-top:0}
+.code{font-family:var(--f-mono)}
+.mcode{font:600 12.5px var(--f-mono);text-align:center;border-radius:4px;padding:2px 0;border:1px solid currentColor}
+.mcode.M{color:var(--accent)} .mcode.A{color:var(--mark)} .mcode.B{color:var(--ok)} .mcode.C,.mcode.R{color:var(--warn)}
+.lbox{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+.lbox h4{font:600 12px var(--f-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.lbox ul,.lbox ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+details.sol summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
+
+/* ---------- mock builder ---------- */
+.mock{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding-block:24px 64px;align-items:start}
+.mock h1{font-size:1.5rem;margin-bottom:4px}
+.sect{display:flex;flex-direction:column;gap:10px;padding-block:16px;border-top:1px solid var(--line)}
+.sect:first-of-type{border-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.topics{max-height:150px;overflow:auto;padding:2px}
+.sum{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--surface-2);border-radius:var(--r);padding:8px 10px}
+.stat b{display:block;font:600 1.25rem var(--f-mono);font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+.qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.qlist li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.qlist li:first-child{border-top:0}
+.qlist .n{font:500 12px var(--f-mono);color:var(--muted);margin-right:8px}
+
+/* ---------- exam ---------- */
+.exambar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.exambar .in{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:10px}
+.exambar .ttl{flex:1;min-width:160px}
+.exambar .ttl b{font-family:var(--f-serif)}
+.timer{display:flex;align-items:center;gap:10px;font:600 1.9rem/1 var(--f-mono);font-variant-numeric:tabular-nums;padding:6px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface-2)}
+.timer small{font:500 11px var(--f-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.timer.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.timer.crit{background:var(--crit-soft);color:var(--crit);border-color:var(--crit);animation:pulse 1s ease-in-out infinite}
+.timer.paused{opacity:.7}
+@keyframes pulse{50%{box-shadow:0 0 0 4px var(--crit-soft)}}
+@media (prefers-reduced-motion: reduce){.timer.crit{animation:none}.drawer,.scrim{transition:none}}
+.exam{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding-block:20px 64px;align-items:start}
+.palette{position:sticky;top:calc(env(safe-area-inset-top,0px) + 88px)}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pn{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);font:500 14px var(--f-mono)}
+.pn.ans{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pn.cur{outline:2px solid var(--ink);outline-offset:1px}
+.pn.fl::after{content:"";position:absolute;top:2px;right:2px;width:0;height:0;border-style:solid;border-width:0 10px 10px 0;border-color:transparent var(--mark) transparent transparent}
+.legend{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);margin-right:6px;vertical-align:-1px}
+.lockline{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);background:var(--surface-2);padding:10px 12px;border-radius:var(--r)}
+.qnav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.flagbtn[aria-pressed="true"]{background:var(--mark-soft);border-color:var(--mark);color:var(--mark)}
+.paused-box{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:56px 16px}
+
+/* ---------- review ---------- */
+.review{padding-block:20px 72px;display:flex;flex-direction:column;gap:16px}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent)}
+.banner.t{background:var(--crit-soft);border-color:var(--crit)}
+.score{position:sticky;top:calc(env(safe-area-inset-top,0px) + 0px);z-index:15;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;align-items:end}
+.score .big{font:600 2rem/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.score .big small{font-size:1rem;color:var(--muted)}
+.band{font:600 2rem/1 var(--f-serif);color:var(--accent)}
+.bar-track{position:relative;grid-column:1 / -1;height:10px;background:var(--surface-2);border-radius:999px;margin-top:6px}
+.bar-fill{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:999px;transition:width .2s}
+.tick{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted);opacity:.6}
+.tick b{position:absolute;top:14px;left:0;transform:translateX(-50%);font:500 10.5px var(--f-mono);color:var(--muted)}
+.rq{display:flex;flex-direction:column;gap:14px}
+.resp{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border-radius:var(--r);padding:10px 12px;font-size:14px}
+.resp.none{color:var(--muted);font-style:italic}
+.check{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:8px 10px;border-radius:var(--r)}
+.check.good{background:var(--ok-soft);color:var(--ok)}
+.check.bad{background:var(--crit-soft);color:var(--crit)}
+.msrow.sg{grid-template-columns:24px 54px minmax(0,1fr)}
+.msrow.sg input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.scoreline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.scoreline .v{font:600 1.1rem var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- author panel ---------- */
+.drop{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1.5px dashed var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;position:relative;min-height:92px}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop.has{border-style:solid;border-color:var(--accent)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.drop .fn{font:13px var(--f-mono);overflow-wrap:anywhere}
+.libitem{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.libitem:first-child{border-top:0}
+.fileline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+.fileline a{overflow-wrap:anywhere}
+.meter{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.status{font-size:14px;padding:8px 12px;border-radius:var(--r);background:var(--surface-2)}
+.status.err{background:var(--crit-soft);color:var(--crit)}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- modal, toast ---------- */
+.backdrop{position:fixed;inset:0;z-index:60;background:rgba(10,18,26,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);width:min(520px,100%);max-height:calc(100% - 24px);overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal h3{font-size:1.2rem}
+.modal .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--f-mono)}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:var(--r);font-size:14px;max-width:calc(100% - 32px)}
+
+/* ---------- responsive ---------- */
+@media (max-width:899px){
+  .archive,.mock,.exam{grid-template-columns:minmax(0,1fr)}
+  .sum,.palette{position:static}
+  .palette .pgrid{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}
+  .palette .pn{width:42px;flex:none;aspect-ratio:auto;height:42px}
+  .palette .legend{flex-direction:row;flex-wrap:wrap;gap:4px 14px}
+  .score{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs{margin-left:0;width:100%}
+  .tab{flex:1}
+}
+@media (max-width:520px){
+  .paper{grid-template-columns:minmax(0,1fr)}
+  .p-tags{grid-column:1;grid-row:auto}
+  .timer{font-size:1.5rem}
+}
+</style>
+
+<header class="topbar" id="topbar">
+  <div class="wrap bar">
+    <div class="brand">Past Paper Archive <small>2002&ndash;2026</small></div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" type="button" data-action="go" data-v="archive" id="tab-archive">Archive</button>
+      <button class="tab" type="button" data-action="go" data-v="mock" id="tab-mock">Mock test</button>
+      <button class="tab" type="button" data-action="go" data-v="author" id="tab-author">Author</button>
+    </nav>
+    <button class="btn ghost sm" type="button" data-action="help" aria-label="Keyboard shortcuts">Shortcuts <span class="kbd">?</span></button>
+    <button class="btn ghost sm" type="button" data-action="theme" id="theme-btn" aria-label="Toggle light and dark theme"></button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="scrim" id="scrim" data-action="close-drawer"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true"></aside>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   0. SMALL HELPERS
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function shuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable: ignore */ } }
+};
+const ICON = {
+  flag: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 4.5v15l12-7.5z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+
+/** Question text mini-format: ```fenced code``` and `inline code`. Everything else is escaped text. */
+function fmt(s) {
+  let t = esc(s);
+  t = t.replace(/\n?```([\s\S]*?)```\n?/g, (m, c) => `<pre class="code">${c.replace(/^\n|\n$/g, '')}</pre>`);
+  return t.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+}
+/** MATH HOOK: to add LaTeX, load KaTeX auto-render (script from cdnjs), INLINE katex.min.css (stylesheets from
+ *  cdnjs are blocked on artifacts), then write $...$ in question text. This function is the single call site. */
+function typeset(root) {
+  if (window.renderMathInElement) {
+    try { window.renderMathInElement(root, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] }); } catch (e) { /* ignore */ }
+  }
+}
+function toast(msg) {
+  const r = $('#toast-root'); r.innerHTML = `<div class="toast" role="status">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { r.innerHTML = ''; }, 2600);
+}
+const announce = m => { $('#live').textContent = ''; setTimeout(() => { $('#live').textContent = m; }, 30); };
+
+/* =====================================================================
+   1. CONFIG: curricula, subjects, eras, papers per subject, grade bands
+   Add a curriculum or subject here and the filters, builder and catalogue pick it up.
+   ===================================================================== */
+const YEAR_MIN = 2002, YEAR_MAX = 2026;
+const CUR = {
+  igcse: { label: 'Cambridge IGCSE', short: 'IGCSE' },
+  al:    { label: 'Cambridge AS & A Level', short: 'AS/A Level' },
+  ib:    { label: 'IB Diploma (DP)', short: 'IB DP' }
+};
+const SUB = { math: 'Mathematics', phys: 'Physics', chem: 'Chemistry', cs: 'Computer Science' };
+const ERAS = [
+  { key: 'e1', label: '2002–2009', from: 2002, to: 2009 },
+  { key: 'e2', label: '2010–2018', from: 2010, to: 2018 },
+  { key: 'e3', label: '2019–2026', from: 2019, to: 2026 }
+];
+/** Syllabus code (function of year, because boards renumber) and the paper numbers each syllabus offers. Verify before relying on them. */
+const SPEC = {
+  igcse: { math: { code: () => '0580', papers: [2, 4] }, phys: { code: () => '0625', papers: [2, 4] }, chem: { code: () => '0620', papers: [2, 4] }, cs: { code: y => y < 2010 ? '7010' : '0478', papers: [1, 2] } },
+  al:    { math: { code: () => '9709', papers: [1, 3] }, phys: { code: () => '9702', papers: [2, 4] }, chem: { code: () => '9701', papers: [2, 4] }, cs: { code: y => y <= 2016 ? '9691' : y <= 2020 ? '9608' : '9618', papers: [1, 2] } },
+  ib:    { math: { code: () => 'MATH', papers: [1, 2] }, phys: { code: () => 'PHYS', papers: [1, 2] }, chem: { code: () => 'CHEM', papers: [1, 2] }, cs: { code: () => 'COMSC', papers: [1, 2] } }
+};
+function sessionsFor(cur, year) {
+  if (cur === 'ib') return year < 2010 ? ['May', 'November'] : ['May TZ1', 'May TZ2', 'November'];
+  return ['May/June', 'Oct/Nov'];
+}
+/** Series that did not run. Add more as needed (check official calendars). */
+function isCancelled(cur, year, session) {
+  if (year === 2020 && session === 'May/June') return true;
+  if (cur === 'ib' && (year === 2020 || year === 2021) && session.startsWith('May')) return true;
+  return false;
+}
+/** Illustrative grade thresholds (% of raw marks). Real boundaries change every series. */
+const GRADE_BANDS = {
+  igcse: [['A*', 80], ['A', 70], ['B', 60], ['C', 50], ['D', 40], ['E', 30], ['F', 20], ['G', 10]],
+  al:    [['A*', 85], ['A', 75], ['B', 65], ['C', 55], ['D', 45], ['E', 35]],
+  ib:    [['7', 80], ['6', 70], ['5', 60], ['4', 50], ['3', 40], ['2', 25]]
+};
+const GRADE_FLOOR = { igcse: 'U', al: 'U', ib: '1' };
+const ERA_PRESETS = [
+  { v: 'all', t: 'All years 2002–2026', from: 2002, to: 2026 },
+  { v: 'recent', t: 'Recent 2020–2026', from: 2020, to: 2026 },
+  { v: 'mid', t: 'Middle 2013–2019', from: 2013, to: 2019 },
+  { v: 'legacy', t: 'Legacy 2002–2012', from: 2002, to: 2012 },
+  { v: 'custom', t: 'Custom range…', from: 2002, to: 2026 }
+];
+
+/* =====================================================================
+   2. DATA SCHEMA
+   PAPER   { id, cur, sub, year, session, paper, code, qp, ms }       qp / ms = URL of question paper / mark scheme PDF (null until linked)
+   QUESTION{ id, cur, sub, year, session, paper, topic, type, stem,
+             ans?:{v,tol,unit,label?}, ms:[[code,text],…], cap?, steps:[…], tips:[…] }
+   - A question is linked to a paper by (cur, sub, year, session, paper).
+   - code: M1 / A1 / B1 / C1 / R1 or (M1). Digits give the mark value.  cap = max marks if "any n" rules apply.
+   - type: 'num' shows a numeric box; 'text' / 'long' show only the response box.
+   To plug in real data: fill PAPERS from your database (see buildPapers) and push real records onto QUESTIONS.
+   ===================================================================== */
+const paperId = (cur, sub, year, session, paper) => [cur, sub, year, slug(session), paper].join('-');
+function paperCode(cur, sub, year, session, p) {
+  const yy = String(year).slice(2), syl = SPEC[cur][sub].code(year);
+  if (cur === 'ib') {
+    const tz = /TZ(\d)/.exec(session);
+    return `${syl}/${session.startsWith('May') ? 'M' : 'N'}${yy}/P${p}${tz ? '/TZ' + tz[1] : ''}`;
+  }
+  const v = 1 + (year + p + (session === 'May/June' ? 0 : 1)) % 3;
+  return `${syl}/${p}${v}/${session === 'May/June' ? 'M/J' : 'O/N'}/${yy}`;
+}
+/** Generates the placeholder catalogue. Replace with: PAPERS = await fetch('/api/papers').then(r => r.json()) */
+function buildPapers() {
+  const out = [];
+  for (const cur in SPEC) for (const sub in SPEC[cur]) for (let year = YEAR_MIN; year <= YEAR_MAX; year++)
+    for (const session of sessionsFor(cur, year)) {
+      if (isCancelled(cur, year, session)) continue;
+      for (const paper of SPEC[cur][sub].papers)
+        out.push({ id: paperId(cur, sub, year, session, paper), cur, sub, year, session, paper, code: paperCode(cur, sub, year, session, paper), qp: null, ms: null });
+    }
+  return out;
+}
+
+/* ---------- Sample question bank (original practice items, not reproductions of real papers) ---------- */
+const QUESTIONS = [
+/* ===== IGCSE Mathematics ===== */
+{ id:'ig-m-1', cur:'igcse', sub:'math', year:2005, session:'May/June', paper:4, topic:'Quadratic equations', type:'text',
+  stem:'Solve the equation `3x² − 5x − 2 = 0`.',
+  ms:[['M1','Correct factorisation (3x + 1)(x − 2), or correct substitution into the quadratic formula'],['A1','x = 2'],['A1','x = −1/3 (accept −0.333…)']],
+  steps:['Find two numbers with product 3 × (−2) = −6 and sum −5. They are −6 and +1.','Split the middle term: 3x² − 6x + x − 2 = 3x(x − 2) + 1(x − 2).','Factorise: (3x + 1)(x − 2) = 0, so x = −1/3 or x = 2.'],
+  tips:['Check both roots by substituting back into the original equation.','If you use the formula, write the substitution line. That is where the method mark is earned.'] },
+{ id:'ig-m-2', cur:'igcse', sub:'math', year:2013, session:'Oct/Nov', paper:2, topic:'Average speed', type:'num',
+  stem:'A car travels 150 km at an average speed of 60 km/h, then a further 90 km at an average speed of 45 km/h.\nCalculate the average speed for the whole journey. Give your answer to 1 decimal place.',
+  ans:{ v:53.3, tol:0.06, unit:'km/h' },
+  ms:[['M1','Total distance 150 + 90 = 240 km'],['M1','Total time 150 ÷ 60 + 90 ÷ 45 = 2.5 + 2 = 4.5 h'],['A1','240 ÷ 4.5 = 53.3 km/h']],
+  steps:['Distance is 150 + 90 = 240 km.','Time for each part: 150 ÷ 60 = 2.5 h and 90 ÷ 45 = 2 h, so 4.5 h in total.','Average speed = total distance ÷ total time = 240 ÷ 4.5 = 53.3 km/h.'],
+  tips:['Averaging the two speeds gives 52.5 km/h. That is the classic wrong answer.','Average speed is always total distance divided by total time.'] },
+{ id:'ig-m-3', cur:'igcse', sub:'math', year:2018, session:'Oct/Nov', paper:4, topic:'Compound interest', type:'num',
+  stem:'$4000 is invested at 3% per year compound interest.\nCalculate the total value of the investment after 5 years. Give your answer to the nearest cent.',
+  ans:{ v:4637.10, tol:0.6, unit:'$' },
+  ms:[['M1','4000 × 1.03ⁿ seen'],['M1','n = 5'],['A1','$4637.10 (accept 4637)']],
+  steps:['A 3% increase is a multiplier of 1.03.','After 5 years: 4000 × 1.03⁵.','1.03⁵ = 1.159274…, so the value is $4637.10.'],
+  tips:['If the question asked for the interest earned, subtract the original $4000 at the end.','Keep full calculator accuracy until the final line.'] },
+{ id:'ig-m-4', cur:'igcse', sub:'math', year:2022, session:'May/June', paper:2, topic:'Cosine rule', type:'num',
+  stem:'In triangle ABC, AB = 8 cm, AC = 11 cm and angle BAC = 40°.\nCalculate the length of BC. Give your answer to 3 significant figures.',
+  ans:{ v:7.08, tol:0.03, unit:'cm' },
+  ms:[['M1','BC² = 8² + 11² − 2 × 8 × 11 × cos 40°'],['M1','BC² = 185 − 134.8… = 50.2…'],['A1','BC = 7.08 cm']],
+  steps:['The known angle is between the two known sides, so use the cosine rule.','BC² = 64 + 121 − 176 cos 40° = 185 − 134.82 = 50.18.','BC = √50.18 = 7.08 cm.'],
+  tips:['Set your calculator to degrees.','Work out 2 × 8 × 11 × cos 40° before subtracting. Do not subtract 185 − 176 first.'] },
+/* ===== IGCSE Physics ===== */
+{ id:'ig-p-1', cur:'igcse', sub:'phys', year:2004, session:'Oct/Nov', paper:4, topic:'Kinematics', type:'num',
+  stem:'A car accelerates uniformly from 5.0 m/s to 25 m/s in 8.0 s.\n(a) Calculate the acceleration of the car.\n(b) Calculate the distance travelled in this time.',
+  ans:{ v:120, tol:0.5, unit:'m', label:'Final answer, part (b)' },
+  ms:[['M1','a = (v − u) ÷ t'],['A1','a = 2.5 m/s²'],['M1','s = average speed × time, or s = ut + ½at²'],['A1','s = 120 m']],
+  steps:['a = (25 − 5) ÷ 8.0 = 2.5 m/s².','Average speed = (5 + 25) ÷ 2 = 15 m/s.','s = 15 × 8.0 = 120 m.'],
+  tips:['Show the equation before substituting. It protects the method mark if the arithmetic slips.','Include units in each part.'] },
+{ id:'ig-p-2', cur:'igcse', sub:'phys', year:2011, session:'May/June', paper:4, topic:'Parallel circuits', type:'num',
+  stem:'Two resistors of 6.0 Ω and 3.0 Ω are connected in parallel across a 12 V cell of negligible internal resistance.\nCalculate the current drawn from the cell.',
+  ans:{ v:6.0, tol:0.05, unit:'A' },
+  ms:[['M1','1/R = 1/6 + 1/3, or R = (6 × 3) ÷ (6 + 3)'],['A1','R = 2.0 Ω'],['A1','I = 12 ÷ 2.0 = 6.0 A']],
+  steps:['1/R = 1/6 + 1/3 = 1/2, so R = 2.0 Ω.','I = V ÷ R = 12 ÷ 2.0 = 6.0 A.','Check: branch currents are 2.0 A and 4.0 A, which add to 6.0 A.'],
+  tips:['The combined resistance of a parallel pair is always smaller than the smallest resistor. 2.0 Ω passes that check.'] },
+{ id:'ig-p-3', cur:'igcse', sub:'phys', year:2016, session:'May/June', paper:4, topic:'Thermal energy', type:'num',
+  stem:'An electric heater rated at 2.0 kW heats 0.50 kg of water from 20 °C to 60 °C. The specific heat capacity of water is 4200 J/(kg °C). Assume no energy is lost.\nCalculate the time taken.',
+  ans:{ v:42, tol:0.5, unit:'s' },
+  ms:[['M1','E = mcΔθ'],['A1','E = 0.50 × 4200 × 40 = 84 000 J'],['M1','t = E ÷ P'],['A1','t = 84 000 ÷ 2000 = 42 s']],
+  steps:['Temperature rise is 60 − 20 = 40 °C.','Energy needed = 0.50 × 4200 × 40 = 84 000 J.','Power is 2000 W, so time = 84 000 ÷ 2000 = 42 s.'],
+  tips:['Convert kW to W before dividing. Using 2.0 gives 42 000 s.'] },
+{ id:'ig-p-4', cur:'igcse', sub:'phys', year:2021, session:'Oct/Nov', paper:4, topic:'Radioactive decay', type:'num',
+  stem:'A radioactive source has a half-life of 6.0 hours. At 09:00 its count rate is 800 counts per minute (background already subtracted).\nCalculate the count rate at 03:00 the next morning.',
+  ans:{ v:100, tol:0.5, unit:'counts/min' },
+  ms:[['M1','18 hours = 3 half-lives'],['M1','800 → 400 → 200 → 100, or 800 ÷ 2³'],['A1','100 counts per minute']],
+  steps:['09:00 to 03:00 the next day is 18 hours.','18 ÷ 6.0 = 3 half-lives.','Count rate = 800 ÷ 2³ = 100 counts/min.'],
+  tips:['Halve once per half-life and write each stage. It is easy to check and easy to mark.'] },
+/* ===== IGCSE Chemistry ===== */
+{ id:'ig-c-1', cur:'igcse', sub:'chem', year:2007, session:'May/June', paper:4, topic:'Moles and masses', type:'num',
+  stem:'Calcium carbonate decomposes on heating:\n`CaCO₃ → CaO + CO₂`\n(a) Calculate the relative formula mass of calcium carbonate. [Ar: Ca = 40, C = 12, O = 16]\n(b) Calculate the mass of carbon dioxide produced when 25 g of calcium carbonate is completely decomposed.',
+  ans:{ v:11, tol:0.05, unit:'g', label:'Final answer, part (b)' },
+  ms:[['B1','Mr of CaCO₃ = 100'],['M1','moles = 25 ÷ 100 = 0.25 mol'],['M1','0.25 × 44 (Mr of CO₂)'],['A1','11 g']],
+  steps:['Mr = 40 + 12 + 3 × 16 = 100.','Moles of CaCO₃ = 25 ÷ 100 = 0.25 mol.','The equation is 1 : 1, so 0.25 mol CO₂ is formed. Mr(CO₂) = 44, so mass = 0.25 × 44 = 11 g.'],
+  tips:['Check the mole ratio from the balanced equation before multiplying.'] },
+{ id:'ig-c-2', cur:'igcse', sub:'chem', year:2012, session:'Oct/Nov', paper:4, topic:'Electrolysis', type:'long',
+  stem:'Molten lead(II) bromide, PbBr₂, is electrolysed using inert electrodes.\nName the product formed at each electrode and explain why the lead(II) bromide must be molten.',
+  ms:[['B1','Lead is formed at the cathode (negative electrode)'],['B1','Bromine is formed at the anode (positive electrode)'],['B1','Pb²⁺ ions gain electrons (reduction) at the cathode'],['B1','Solid has ions fixed in a lattice; when molten the ions are free to move and carry the current']],
+  steps:['Positive lead ions move to the cathode and gain electrons: Pb²⁺ + 2e⁻ → Pb.','Negative bromide ions move to the anode and lose electrons: 2Br⁻ → Br₂ + 2e⁻.','Solid PbBr₂ does not conduct because its ions cannot move.'],
+  tips:['Say which electrode, not just which product.','Mobile ions carry the current in the electrolyte. Electrons carry it in the wires.'] },
+{ id:'ig-c-3', cur:'igcse', sub:'chem', year:2019, session:'Oct/Nov', paper:4, topic:'Rates of reaction', type:'long',
+  stem:'Explain, in terms of particles, why increasing the temperature increases the rate of a reaction.',
+  ms:[['B1','Particles gain kinetic energy and move faster'],['B1','More frequent collisions'],['B1','A greater proportion of particles have energy equal to or above the activation energy'],['B1','So more collisions are successful per second']],
+  steps:['Heating gives particles more kinetic energy.','They collide more often.','More of those collisions have enough energy to react, which raises the rate.'],
+  tips:['Do not stop at "more collisions". The higher proportion with enough energy is the key mark.'] },
+{ id:'ig-c-4', cur:'igcse', sub:'chem', year:2023, session:'May/June', paper:4, topic:'Titration calculations', type:'num',
+  stem:'In a titration, 25.0 cm³ of sodium hydroxide solution was neutralised by 20.0 cm³ of hydrochloric acid of concentration 0.100 mol/dm³.\n`NaOH + HCl → NaCl + H₂O`\nCalculate the concentration of the sodium hydroxide solution in mol/dm³.',
+  ans:{ v:0.0800, tol:0.0005, unit:'mol/dm³' },
+  ms:[['M1','moles HCl = 0.100 × 20.0 ÷ 1000'],['A1','0.00200 mol'],['M1','÷ 0.0250 dm³ (1 : 1 ratio)'],['A1','0.0800 mol/dm³']],
+  steps:['Moles HCl = 0.100 × 0.0200 = 0.00200 mol.','The ratio is 1 : 1, so moles NaOH = 0.00200 mol.','Concentration = 0.00200 ÷ 0.0250 = 0.0800 mol/dm³.'],
+  tips:['Convert cm³ to dm³ by dividing by 1000 before using concentration.'] },
+/* ===== IGCSE Computer Science ===== */
+{ id:'ig-s-1', cur:'igcse', sub:'cs', year:2015, session:'May/June', paper:1, topic:'Number systems', type:'text',
+  stem:'The binary number 10110110 is stored in a register.\nConvert it to (a) denary and (b) hexadecimal.',
+  ms:[['B1','182'],['B1','B6']],
+  steps:['128 + 32 + 16 + 4 + 2 = 182.','Split into nibbles: 1011 = B and 0110 = 6, so B6.'],
+  tips:['Converting nibble by nibble is the quickest route to hexadecimal.'] },
+{ id:'ig-s-2', cur:'igcse', sub:'cs', year:2020, session:'Oct/Nov', paper:2, topic:'Trace tables', type:'num',
+  stem:'Study the pseudocode.\n```\ntotal ← 0\nFOR i ← 1 TO 5\n   IF i MOD 2 = 0 THEN\n      total ← total + i * 2\n   ELSE\n      total ← total + i\n   ENDIF\nNEXT i\nOUTPUT total\n```\nState the value output.',
+  ans:{ v:21, tol:0, unit:'' },
+  ms:[['M1','Correct use of MOD: even i are 2 and 4, odd i are 1, 3, 5'],['M1','Running totals 1, 5, 8, 16, 21 (or equivalent trace)'],['A1','21']],
+  steps:['i = 1: odd, total = 1.','i = 2: even, total = 1 + 4 = 5.','i = 3: odd, total = 8. i = 4: even, total = 8 + 8 = 16. i = 5: odd, total = 21.'],
+  tips:['Draw a trace table with columns i, condition and total. Marks are given for a correct table even if the last step slips.'] },
+{ id:'ig-s-3', cur:'igcse', sub:'cs', year:2008, session:'Oct/Nov', paper:1, topic:'Memory', type:'text',
+  stem:'State two differences between RAM and ROM.',
+  cap:2,
+  ms:[['B1','RAM is volatile; ROM is non-volatile'],['B1','RAM can be read and written; ROM is read-only'],['B1','RAM holds the programs and data currently in use; ROM holds start-up (boot) instructions']],
+  steps:['Compare like with like: volatility, read/write access, and what each stores.'],
+  tips:['A difference needs both sides. "RAM is volatile" alone is not a comparison unless you also say what ROM is.'] },
+{ id:'ig-s-4', cur:'igcse', sub:'cs', year:2024, session:'May/June', paper:2, topic:'Logic gates', type:'text',
+  stem:'A logic circuit is described by `X = (A AND B) OR (NOT C)`.\nGive the value of X for each set of inputs (A, B, C):\n(i) 1, 0, 1   (ii) 1, 1, 0   (iii) 0, 0, 0',
+  ms:[['B1','(i) X = 0'],['B1','(ii) X = 1'],['B1','(iii) X = 1']],
+  steps:['(i) 1 AND 0 = 0 and NOT 1 = 0, so 0 OR 0 = 0.','(ii) 1 AND 1 = 1, so X = 1.','(iii) 0 AND 0 = 0 and NOT 0 = 1, so X = 1.'],
+  tips:['Write the output of each sub-expression beside the row. Do not do it all in your head.'] },
+/* ===== AS & A Level Mathematics ===== */
+{ id:'al-m-1', cur:'al', sub:'math', year:2006, session:'May/June', paper:1, topic:'Differentiation', type:'long',
+  stem:'A curve has equation `y = x³ − 6x² + 9x + 2`.\nFind the coordinates of the stationary points and determine their nature.',
+  ms:[['M1','Differentiates: dy/dx = 3x² − 12x + 9'],['A1','Correct derivative'],['M1','Sets dy/dx = 0 and solves'],['A1','x = 1 and x = 3, with y = 6 and y = 2'],['M1','Second derivative 6x − 12 evaluated at both points'],['A1','(1, 6) maximum; (3, 2) minimum']],
+  steps:['dy/dx = 3x² − 12x + 9 = 3(x − 1)(x − 3).','Stationary at x = 1 and x = 3. Substituting: y(1) = 6, y(3) = 2.','d²y/dx² = 6x − 12: −6 at x = 1 (maximum) and +6 at x = 3 (minimum).'],
+  tips:['Factorise the 3 out first. It makes the quadratic easy.','State "maximum" or "minimum" with the sign of the second derivative as the reason.'] },
+{ id:'al-m-2', cur:'al', sub:'math', year:2014, session:'Oct/Nov', paper:1, topic:'Integration', type:'num',
+  stem:'Evaluate `∫ (3x² + 2x) dx` between the limits x = 0 and x = 2.',
+  ans:{ v:12, tol:0, unit:'' },
+  ms:[['M1','Attempt to integrate (at least one term correct)'],['A1','x³ + x²'],['M1','Substitutes limits 2 and 0 and subtracts'],['A1','12']],
+  steps:['Integrate term by term: x³ + x².','Upper limit: 8 + 4 = 12. Lower limit: 0.','Area value = 12 − 0 = 12.'],
+  tips:['No "+ c" is needed for a definite integral.'] },
+{ id:'al-m-3', cur:'al', sub:'math', year:2019, session:'Oct/Nov', paper:1, topic:'Binomial expansion', type:'num',
+  stem:'Find the coefficient of x³ in the expansion of `(2 + x)⁶`.',
+  ans:{ v:160, tol:0, unit:'' },
+  ms:[['M1','⁶C₃ = 20 seen'],['M1','2³ = 8 seen'],['A1','160']],
+  steps:['The x³ term is ⁶C₃ × 2³ × x³.','⁶C₃ = 20 and 2³ = 8.','Coefficient = 20 × 8 = 160.'],
+  tips:['The power of 2 is 6 − 3 = 3, not 6.'] },
+{ id:'al-m-4', cur:'al', sub:'math', year:2023, session:'Oct/Nov', paper:1, topic:'Arithmetic progressions', type:'num',
+  stem:'An arithmetic progression has first term 5 and common difference 3.\nFind the smallest value of n for which the sum of the first n terms exceeds 1000.',
+  ans:{ v:25, tol:0, unit:'' },
+  ms:[['M1','Sₙ = n/2 [2 × 5 + 3(n − 1)]'],['A1','3n² + 7n − 2000 > 0 (or equivalent)'],['M1','Solves, or tests n = 24 and n = 25'],['A1','n = 25 (S₂₄ = 948, S₂₅ = 1025)']],
+  steps:['Sₙ = n(3n + 7) ÷ 2, so we need 3n² + 7n > 2000.','The positive root is about 24.7.','Check: S₂₄ = 948 (too small), S₂₅ = 1025 (exceeds 1000). So n = 25.'],
+  tips:['Always test the two integers either side of the root.'] },
+/* ===== AS & A Level Physics ===== */
+{ id:'al-p-1', cur:'al', sub:'phys', year:2009, session:'May/June', paper:2, topic:'Projectile motion', type:'num',
+  stem:'A ball is kicked from level ground with a speed of 20 m/s at 30° above the horizontal. Ignore air resistance. (g = 9.81 m/s²)\nCalculate the maximum height reached by the ball.',
+  ans:{ v:5.1, tol:0.06, unit:'m' },
+  ms:[['C1','Vertical component = 20 sin 30° = 10 m/s'],['C1','v² = u² + 2as with v = 0: 0 = 10² − 2 × 9.81 × h'],['A1','h = 5.1 m']],
+  steps:['Resolve vertically: u_y = 20 sin 30° = 10 m/s.','At the top v_y = 0, so 0 = 10² − 2(9.81)h.','h = 100 ÷ 19.62 = 5.1 m.'],
+  tips:['Only the vertical component matters for height.','The horizontal component does not change the maximum height.'] },
+{ id:'al-p-2', cur:'al', sub:'phys', year:2017, session:'Oct/Nov', paper:4, topic:'Capacitors', type:'num',
+  stem:'A 470 µF capacitor is charged to a potential difference of 12 V.\nCalculate the energy stored in the capacitor, in joules.',
+  ans:{ v:0.0338, tol:0.0003, unit:'J' },
+  ms:[['C1','W = ½CV²'],['A1','W = 0.5 × 470 × 10⁻⁶ × 12² = 0.034 J (accept 3.38 × 10⁻² J)']],
+  steps:['Convert: 470 µF = 470 × 10⁻⁶ F.','W = ½ × 470 × 10⁻⁶ × 144 = 0.0338 J.'],
+  tips:['The prefix µ is 10⁻⁶. Most lost marks in this question come from the conversion.'] },
+{ id:'al-p-3', cur:'al', sub:'phys', year:2015, session:'Oct/Nov', paper:4, topic:'Photoelectric effect', type:'num',
+  stem:'Light of wavelength 400 nm is incident on a metal surface of work function 2.3 eV.\nCalculate the maximum kinetic energy of the emitted photoelectrons, in eV. (hc = 1240 eV nm)',
+  ans:{ v:0.80, tol:0.03, unit:'eV' },
+  ms:[['C1','Photon energy E = hc/λ = 1240 ÷ 400 = 3.1 eV'],['C1','E_max = hf − φ'],['A1','0.80 eV (accept 1.3 × 10⁻¹⁹ J)']],
+  steps:['Photon energy = 1240 ÷ 400 = 3.1 eV.','Maximum kinetic energy = 3.1 − 2.3 = 0.80 eV.'],
+  tips:['Keep the energies in eV throughout, or convert both to joules. Do not mix.'] },
+{ id:'al-p-4', cur:'al', sub:'phys', year:2022, session:'Oct/Nov', paper:4, topic:'Ideal gases', type:'num',
+  stem:'A fixed mass of ideal gas occupies 2.0 × 10⁻³ m³ at 300 K and a pressure of 1.0 × 10⁵ Pa. (R = 8.31 J/(mol K))\n(a) Calculate the amount of gas in moles.\n(b) The gas is heated at constant volume to 450 K. Calculate the new pressure in kPa.',
+  ans:{ v:150, tol:1, unit:'kPa', label:'Final answer, part (b)' },
+  ms:[['C1','n = pV ÷ RT'],['A1','n = 0.080 mol'],['C1','p ∝ T at constant volume'],['A1','p = 1.0 × 10⁵ × 450 ÷ 300 = 150 kPa']],
+  steps:['n = (1.0 × 10⁵ × 2.0 × 10⁻³) ÷ (8.31 × 300) = 0.080 mol.','At constant volume p ÷ T is constant, so p₂ = 1.0 × 10⁵ × (450 ÷ 300) = 1.5 × 10⁵ Pa.','In kPa that is 150 kPa.'],
+  tips:['Temperatures must be in kelvin. Here they already are.'] },
+/* ===== AS & A Level Chemistry ===== */
+{ id:'al-c-1', cur:'al', sub:'chem', year:2008, session:'May/June', paper:4, topic:'Equilibrium constants', type:'num',
+  stem:'`N₂(g) + 3H₂(g) ⇌ 2NH₃(g)`\nAt equilibrium the concentrations are [N₂] = 0.50, [H₂] = 1.50 and [NH₃] = 0.60 mol/dm³.\nWrite the expression for Kc and calculate its value, with units.',
+  ans:{ v:0.213, tol:0.002, unit:'mol⁻² dm⁶' },
+  ms:[['B1','Kc = [NH₃]² ÷ ([N₂][H₂]³)'],['M1','0.60² ÷ (0.50 × 1.50³)'],['A1','0.213'],['B1','Units mol⁻² dm⁶']],
+  steps:['Products over reactants, each raised to its stoichiometric coefficient.','Numerator 0.36. Denominator 0.50 × 3.375 = 1.6875.','Kc = 0.36 ÷ 1.6875 = 0.213 mol⁻² dm⁶.'],
+  tips:['Work out the units by cancelling: (mol dm⁻³)² ÷ (mol dm⁻³)⁴ = mol⁻² dm⁶.'] },
+{ id:'al-c-2', cur:'al', sub:'chem', year:2013, session:'Oct/Nov', paper:4, topic:'pH calculations', type:'num',
+  stem:'Calculate the pH of 0.020 mol/dm³ barium hydroxide, Ba(OH)₂, at 298 K. (Kw = 1.0 × 10⁻¹⁴ mol² dm⁻⁶)',
+  ans:{ v:12.6, tol:0.02, unit:'' },
+  ms:[['M1','[OH⁻] = 2 × 0.020 = 0.040 mol/dm³'],['M1','pOH = −log₁₀(0.040) = 1.40'],['A1','pH = 14 − 1.40 = 12.6']],
+  steps:['Each formula unit releases two hydroxide ions.','pOH = −log(0.040) = 1.40.','pH = 14.00 − 1.40 = 12.6.'],
+  tips:['The factor of 2 for Ba(OH)₂ is the usual trap.'] },
+{ id:'al-c-3', cur:'al', sub:'chem', year:2020, session:'Oct/Nov', paper:4, topic:'Reaction mechanisms', type:'long',
+  stem:'2-Bromo-2-methylpropane reacts with aqueous sodium hydroxide by an SN1 mechanism.\nExplain why this halogenoalkane reacts by SN1 rather than SN2.',
+  ms:[['B1','It is a tertiary halogenoalkane'],['B1','The C–Br bond breaks first to form a carbocation intermediate (rate-determining step)'],['B1','The tertiary carbocation is stabilised by the electron-donating (+I) effect of three alkyl groups'],['B1','Bulky alkyl groups hinder backside attack by OH⁻, so SN2 is unlikely']],
+  steps:['Identify the structure: the carbon bonded to Br is attached to three other carbon atoms.','That favours a stable carbocation, so the slow step involves only the halogenoalkane.','Crowding around the carbon blocks the single-step backside attack needed for SN2.'],
+  tips:['Link each structural feature to its consequence. Naming "tertiary" alone earns one mark.'] },
+{ id:'al-c-4', cur:'al', sub:'chem', year:2025, session:'May/June', paper:2, topic:'Hess cycles', type:'num',
+  stem:'Standard enthalpy changes of combustion (kJ/mol): C(s) −394; H₂(g) −286; C₂H₅OH(l) −1367.\nCalculate the standard enthalpy change of formation of ethanol, in kJ/mol.',
+  ans:{ v:-279, tol:1, unit:'kJ/mol' },
+  ms:[['M1','ΔHf = ΣΔHc(reactants) − ΣΔHc(products)'],['M1','2 × (−394) + 3 × (−286) = −1646'],['A1','−1646 − (−1367) = −279 kJ/mol']],
+  steps:['Formation: 2C + 3H₂ + ½O₂ → C₂H₅OH.','Sum of combustion values for the elements: 2(−394) + 3(−286) = −1646.','Subtract ethanol\'s combustion value: −1646 + 1367 = −279 kJ/mol.'],
+  tips:['For combustion data the cycle is reactants minus products. It is the reverse of formation data.','Include the negative sign in the final answer.'] },
+/* ===== AS & A Level Computer Science ===== */
+{ id:'al-s-1', cur:'al', sub:'cs', year:2012, session:'Oct/Nov', paper:1, topic:'Translators', type:'long',
+  stem:'Describe two differences between a compiler and an interpreter.',
+  cap:2,
+  ms:[['B1','A compiler translates the whole program into machine code before it runs; an interpreter translates and executes it line by line'],['B1','Compiled code runs faster and needs no translator at run time'],['B1','An interpreter stops at the first error, which helps debugging; a compiler reports errors after translation']],
+  steps:['Compare when translation happens, speed of execution, and error reporting.'],
+  tips:['Write a difference as a pair: "compiler does X whereas interpreter does Y".'] },
+{ id:'al-s-2', cur:'al', sub:'cs', year:2021, session:'Oct/Nov', paper:2, topic:'Searching algorithms', type:'num',
+  stem:'A binary search is carried out on a sorted array of 1000 elements.\n(a) State the maximum number of comparisons needed to find an item or decide that it is absent.\n(b) State one condition the data must meet before a binary search can be used.',
+  ans:{ v:10, tol:0, unit:'', label:'Final answer, part (a)' },
+  ms:[['M1','Each comparison halves the search space (1000 → 500 → … → 1)'],['A1','10 comparisons (⌊log₂ 1000⌋ + 1)'],['B1','The data must be sorted']],
+  steps:['2⁹ = 512 and 2¹⁰ = 1024, so 1000 items can be halved down to one item in 10 steps.','Binary search needs random access and sorted data.'],
+  tips:['Linear search needs no ordering, which is why it is the fallback for unsorted data.'] },
+{ id:'al-s-3', cur:'al', sub:'cs', year:2018, session:'May/June', paper:1, topic:'Networking', type:'num',
+  stem:'A network uses the IPv4 address block 192.168.10.0/26.\nCalculate the number of usable host addresses.',
+  ans:{ v:62, tol:0, unit:'' },
+  ms:[['M1','32 − 26 = 6 host bits'],['M1','2⁶ = 64 addresses'],['A1','62 usable (network and broadcast addresses excluded)']],
+  steps:['The /26 prefix uses 26 of the 32 bits for the network.','That leaves 6 host bits, giving 64 addresses.','Subtract the network address and the broadcast address: 62.'],
+  tips:['Remember to subtract 2.'] },
+{ id:'al-s-4', cur:'al', sub:'cs', year:2005, session:'May/June', paper:1, topic:'Number representation', type:'text',
+  stem:'Represent the denary number −45 as an 8-bit two\'s complement binary integer.',
+  ms:[['M1','45 = 00101101'],['M1','Invert the bits (11010010) and add 1'],['A1','11010011']],
+  steps:['45 = 32 + 8 + 4 + 1 = 00101101.','Invert: 11010010.','Add 1: 11010011.'],
+  tips:['Check by adding 45 to the result. You should get 00000000 with a carry out of the top bit.'] },
+/* ===== IB Mathematics ===== */
+{ id:'ib-m-1', cur:'ib', sub:'math', year:2012, session:'November', paper:1, topic:'Logarithms', type:'num',
+  stem:'Solve `ln(x + 2) + ln x = ln 15`.',
+  ans:{ v:3, tol:0, unit:'' },
+  ms:[['M1','Combines logs: x(x + 2) = 15'],['A1','x² + 2x − 15 = 0'],['A1','x = 3 or x = −5'],['R1','Rejects x = −5 because ln x is undefined for x < 0']],
+  steps:['ln(x + 2) + ln x = ln[x(x + 2)], so x(x + 2) = 15.','x² + 2x − 15 = (x + 5)(x − 3) = 0.','ln x needs x > 0, so only x = 3 is valid.'],
+  tips:['Always test solutions against the domain of the original logarithms. The R1 mark is easy to forget.'] },
+{ id:'ib-m-2', cur:'ib', sub:'math', year:2017, session:'May TZ1', paper:2, topic:'Normal distribution', type:'num',
+  stem:'The masses of apples are normally distributed with mean 70 g and standard deviation 8 g.\nFind the probability that a randomly chosen apple has mass greater than 82 g.',
+  ans:{ v:0.0668, tol:0.0005, unit:'' },
+  ms:[['M1','Standardises: z = (82 − 70) ÷ 8 = 1.5, or correct calculator command'],['A1','0.0668']],
+  steps:['z = 12 ÷ 8 = 1.5.','P(Z > 1.5) = 1 − 0.9332 = 0.0668.'],
+  tips:['Sketch the bell curve and shade the tail. It shows whether you need the upper or lower tail.'] },
+{ id:'ib-m-3', cur:'ib', sub:'math', year:2019, session:'May TZ2', paper:1, topic:'Integration by substitution', type:'text',
+  stem:'Find `∫ x e^(x²) dx`.',
+  ms:[['M1','Substitution u = x², du = 2x dx (or ½ du = x dx)'],['A1','½ e^(x²)'],['A1','+ C']],
+  steps:['Let u = x², so du = 2x dx and x dx = ½ du.','∫ ½ e^u du = ½ e^u.','Back-substitute and add the constant: ½ e^(x²) + C.'],
+  tips:['Differentiate your answer to check it. You should get back x e^(x²).'] },
+{ id:'ib-m-4', cur:'ib', sub:'math', year:2022, session:'November', paper:2, topic:'Vectors', type:'num',
+  stem:'Points A and B have position vectors a = (1, 2, 3) and b = (4, 6, 15).\nFind the distance between A and B.',
+  ans:{ v:13, tol:0, unit:'' },
+  ms:[['M1','AB = b − a'],['A1','AB = (3, 4, 12)'],['A1','|AB| = √(9 + 16 + 144) = 13']],
+  steps:['AB = (4 − 1, 6 − 2, 15 − 3) = (3, 4, 12).','|AB| = √(3² + 4² + 12²) = √169 = 13.'],
+  tips:['(3, 4, 12) and 13 form a Pythagorean quadruple. Recognising it is a useful check.'] },
+/* ===== IB Physics ===== */
+{ id:'ib-p-1', cur:'ib', sub:'phys', year:2010, session:'May TZ1', paper:2, topic:'Gravitational fields', type:'num',
+  stem:'The mass of the Earth is 5.97 × 10²⁴ kg and its radius is 6.37 × 10⁶ m. (G = 6.67 × 10⁻¹¹ N m² kg⁻²)\nCalculate the gravitational field strength at the Earth\'s surface.',
+  ans:{ v:9.8, tol:0.1, unit:'N/kg' },
+  ms:[['M1','g = GM ÷ R²'],['M1','(6.67 × 10⁻¹¹ × 5.97 × 10²⁴) ÷ (6.37 × 10⁶)²'],['A1','9.8 N/kg']],
+  steps:['g = GM/R².','Numerator 3.98 × 10¹⁴; denominator 4.06 × 10¹³.','g = 9.8 N/kg.'],
+  tips:['Square the radius, not just the number part of it. Put the whole of R in brackets.'] },
+{ id:'ib-p-2', cur:'ib', sub:'phys', year:2015, session:'May TZ2', paper:2, topic:'Radioactive decay', type:'num',
+  stem:'A nuclide has a decay constant of 0.050 s⁻¹. A sample initially contains 4000 undecayed nuclei.\nCalculate the number of undecayed nuclei after 30 s.',
+  ans:{ v:893, tol:5, unit:'nuclei' },
+  ms:[['M1','N = N₀ e^(−λt)'],['M1','λt = 0.050 × 30 = 1.5'],['A1','N ≈ 890 (893)']],
+  steps:['N = 4000 e^(−0.050 × 30) = 4000 e^(−1.5).','e^(−1.5) = 0.2231.','N = 893 nuclei.'],
+  tips:['Check the exponent is dimensionless: λ in s⁻¹ times t in s.'] },
+{ id:'ib-p-3', cur:'ib', sub:'phys', year:2018, session:'November', paper:2, topic:'Oscillations', type:'num',
+  stem:'A simple pendulum has length 0.80 m. (g = 9.81 m/s²)\nCalculate its period of oscillation for small angles.',
+  ans:{ v:1.79, tol:0.02, unit:'s' },
+  ms:[['M1','T = 2π √(L ÷ g)'],['A1','T = 1.79 s']],
+  steps:['T = 2π √(0.80 ÷ 9.81).','√0.0815 = 0.2856, so T = 1.79 s.'],
+  tips:['Mass and amplitude do not appear in the small-angle formula.'] },
+{ id:'ib-p-4', cur:'ib', sub:'phys', year:2024, session:'May TZ1', paper:2, topic:'Magnetic fields', type:'num',
+  stem:'A proton moves at 3.0 × 10⁶ m/s perpendicular to a uniform magnetic field of 0.20 T. (proton mass 1.67 × 10⁻²⁷ kg, charge 1.60 × 10⁻¹⁹ C)\nCalculate the radius of its circular path.',
+  ans:{ v:0.157, tol:0.003, unit:'m' },
+  ms:[['M1','Magnetic force provides the centripetal force: qvB = mv²/r'],['M1','r = mv ÷ (qB)'],['A1','r = 0.157 m']],
+  steps:['qvB = mv²/r, so r = mv/(qB).','r = (1.67 × 10⁻²⁷ × 3.0 × 10⁶) ÷ (1.60 × 10⁻¹⁹ × 0.20).','r = 5.01 × 10⁻²¹ ÷ 3.2 × 10⁻²⁰ = 0.157 m.'],
+  tips:['Equating the two forces is the key step. State it in words.'] },
+/* ===== IB Chemistry ===== */
+{ id:'ib-c-1', cur:'ib', sub:'chem', year:2009, session:'May', paper:2, topic:'Stoichiometry', type:'num',
+  stem:'Magnesium reacts with excess hydrochloric acid:\n`Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g)`\nCalculate the volume of hydrogen produced at STP from 5.00 g of magnesium. [Ar Mg = 24.31; molar volume at STP = 22.7 dm³/mol]',
+  ans:{ v:4.67, tol:0.03, unit:'dm³' },
+  ms:[['M1','n(Mg) = 5.00 ÷ 24.31'],['A1','0.206 mol'],['M1','n(H₂) = n(Mg) (1 : 1), × 22.7'],['A1','4.67 dm³']],
+  steps:['n(Mg) = 5.00 ÷ 24.31 = 0.206 mol.','The ratio Mg : H₂ is 1 : 1.','V = 0.206 × 22.7 = 4.67 dm³.'],
+  tips:['The acid is in excess, so magnesium limits the amount of hydrogen.'] },
+{ id:'ib-c-2', cur:'ib', sub:'chem', year:2014, session:'May TZ1', paper:2, topic:'Intermolecular forces', type:'long',
+  stem:'Explain why water has a much higher boiling point than hydrogen sulfide, H₂S.',
+  cap:3,
+  ms:[['B1','Water molecules form hydrogen bonds (O–H···O)'],['B1','H₂S has only weaker dipole–dipole and London dispersion forces'],['B1','More energy is needed to overcome hydrogen bonds between water molecules'],['B1','Oxygen is more electronegative and smaller than sulfur, so O–H is more polar']],
+  steps:['Identify the strongest intermolecular force in each substance.','Link strength of force to the energy needed to separate molecules.'],
+  tips:['Boiling does not break covalent bonds. Always talk about intermolecular forces.'] },
+{ id:'ib-c-3', cur:'ib', sub:'chem', year:2019, session:'May TZ1', paper:2, topic:'Calorimetry', type:'num',
+  stem:'The combustion of 0.46 g of ethanol (M = 46.07 g/mol) raised the temperature of 100.0 g of water from 21.0 °C to 29.4 °C. (c = 4.18 J g⁻¹ K⁻¹)\nCalculate the enthalpy of combustion of ethanol in kJ/mol. Assume all heat goes to the water.',
+  ans:{ v:-352, tol:3, unit:'kJ/mol' },
+  ms:[['M1','q = mcΔT = 100.0 × 4.18 × 8.4'],['A1','q = 3.51 kJ'],['M1','n = 0.46 ÷ 46.07 = 0.00999 mol, then q ÷ n'],['A1','−352 kJ/mol (negative sign required)']],
+  steps:['q = 100.0 × 4.18 × 8.4 = 3511 J = 3.51 kJ.','n(ethanol) = 0.46 ÷ 46.07 = 0.00998 mol.','ΔH = −3.51 ÷ 0.00998 = −352 kJ/mol. The temperature rose, so the reaction is exothermic.'],
+  tips:['Divide by moles last and add the sign last. A positive value for a combustion is always wrong.'] },
+{ id:'ib-c-4', cur:'ib', sub:'chem', year:2023, session:'November', paper:2, topic:'Equilibrium', type:'long',
+  stem:'`2SO₂(g) + O₂(g) ⇌ 2SO₃(g)`   ΔH < 0\nState and explain the effect of increasing the pressure on (a) the equilibrium yield of SO₃ and (b) the value of Kc.',
+  cap:3,
+  ms:[['B1','The equilibrium shifts to the right: 3 mol of gas on the left, 2 mol on the right'],['B1','The yield of SO₃ increases'],['B1','Kc is unchanged because it depends only on temperature']],
+  steps:['Le Chatelier: increasing pressure favours the side with fewer moles of gas.','Equilibrium position changes, but the equilibrium constant does not.'],
+  tips:['Say "position of equilibrium" for shifts and "value of Kc" for the constant. They are different things.'] },
+/* ===== IB Computer Science ===== */
+{ id:'ib-s-1', cur:'ib', sub:'cs', year:2016, session:'May TZ2', paper:1, topic:'Data structures', type:'text',
+  stem:'Outline two differences between a stack and a queue.',
+  cap:2,
+  ms:[['B1','A stack is last-in first-out (LIFO); a queue is first-in first-out (FIFO)'],['B1','Items are pushed and popped at the same end of a stack; a queue adds at the rear and removes from the front']],
+  steps:['Give the ordering rule for each, then where items are added and removed.'],
+  tips:['"Outline" needs a brief statement for each structure, not a definition of data structures in general.'] },
+{ id:'ib-s-2', cur:'ib', sub:'cs', year:2021, session:'November', paper:1, topic:'Trace tables', type:'num',
+  stem:'Study the pseudocode.\n```\nx ← 1\ncount ← 0\nloop while x < 50\n   x ← x * 2\n   count ← count + 1\nend loop\noutput count\n```\nState the value output.',
+  ans:{ v:6, tol:0, unit:'' },
+  ms:[['M1','Trace of x: 2, 4, 8, 16, 32, 64'],['M1','Loop ends when x ≥ 50'],['A1','6']],
+  steps:['x doubles each pass: 2, 4, 8, 16, 32, 64.','After the sixth pass x = 64, which is not less than 50, so the loop stops.','count = 6.'],
+  tips:['The condition is checked before each pass. 32 passes the test, so one more doubling happens.'] },
+{ id:'ib-s-3', cur:'ib', sub:'cs', year:2011, session:'November', paper:1, topic:'Recursion', type:'num',
+  stem:'A recursive function is defined as follows.\n```\nfunction fact(n)\n   if n <= 1 then return 1\n   else return n * fact(n - 1)\n```\n(a) State the value returned by fact(5).\n(b) State how many times fact is called in total when evaluating fact(5).',
+  ans:{ v:120, tol:0, unit:'', label:'Final answer, part (a)' },
+  ms:[['M1','Unwinds as 5 × 4 × 3 × 2 × 1'],['A1','120'],['A1','5 calls']],
+  steps:['fact(5) calls fact(4), which calls fact(3), then fact(2), then fact(1).','fact(1) returns 1, and each call then multiplies on the way back: 2, 6, 24, 120.','Five calls in total.'],
+  tips:['Identify the base case first. It tells you where the recursion stops.'] },
+{ id:'ib-s-4', cur:'ib', sub:'cs', year:2025, session:'May TZ2', paper:1, topic:'Networking', type:'long',
+  stem:'Explain how TCP provides reliable delivery of data across a network.',
+  cap:3,
+  ms:[['B1','Data is divided into segments with sequence numbers so they can be reordered'],['B1','The receiver sends acknowledgements for segments received'],['B1','Unacknowledged segments are retransmitted after a timeout'],['B1','Checksums detect corrupted segments, which are discarded and resent']],
+  steps:['Sequence numbers allow ordering and detecting missing data.','Acknowledgements and timeouts allow lost segments to be resent.'],
+  tips:['"Explain" needs a mechanism, so pair each feature with what it achieves.'] }
+];
+
+/* ---------- derived data, built once ---------- */
+const PAPERS = buildPapers();
+const PAPER_BY_ID = Object.fromEntries(PAPERS.map(p => [p.id, p]));
+const Q_BY_ID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+const QBYPAPER = {};
+QUESTIONS.forEach(q => { (QBYPAPER[paperId(q.cur, q.sub, q.year, q.session, q.paper)] ||= []).push(q); });
+const weight = code => parseInt(String(code).replace(/\D/g, ''), 10) || 1;
+const marksOf = q => q.cap ?? q.ms.reduce((s, m) => s + weight(m[0]), 0);
+PAPERS.forEach(p => {
+  const qs = QBYPAPER[p.id] || [];
+  p._hay = [p.code, CUR[p.cur].label, CUR[p.cur].short, SUB[p.sub], p.year, p.session, 'paper ' + p.paper, ...qs.map(q => q.topic + ' ' + q.stem)].join(' ').toLowerCase();
+});
+/** Console report of data problems: questions that point at no paper, or with an empty mark scheme. */
+(function validateData() {
+  QUESTIONS.forEach(q => {
+    if (!PAPER_BY_ID[paperId(q.cur, q.sub, q.year, q.session, q.paper)]) console.warn('Question has no matching paper:', q.id);
+    if (!q.ms.length) console.warn('Question has no mark scheme:', q.id);
+  });
+})();
+
+/* =====================================================================
+   3. APP STATE
+   ===================================================================== */
+const S = {
+  view: 'archive',
+  f: { q: '', cur: new Set(), sub: new Set(), era: new Set(), session: '', paper: '', sort: 'new', pdf: false },
+  shown: 30,
+  viewer: { id: null, qi: 0, ms: false, opener: null },
+  mock: { cur: 'any', sub: 'any', topics: new Set(), count: 10, era: 'all', from: 2002, to: 2026, timer: 'suggested', minutes: 45, topUp: true, picked: [], shortfall: 0 },
+  exam: null,
+  review: null,
+  author: { cur: 'igcse', sub: 'math', year: 2022, session: 'May/June', paper: 4, qp: null, ms: null, busy: false, status: null, confirm: null }
+};
+const app = $('#app');
+
+/* =====================================================================
+   4. ROUTING + THEME
+   ===================================================================== */
+function go(view) {
+  S.view = view;
+  if (view === 'archive' || view === 'mock' || view === 'author') { try { if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view); } catch (e) { /* ignore */ } }
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  document.body.dataset.mode = S.view === 'exam' ? 'exam' : 'browse';
+  $('#tab-archive').setAttribute('aria-current', S.view === 'archive' ? 'page' : 'false');
+  $('#tab-mock').setAttribute('aria-current', (S.view === 'mock' || S.view === 'review') ? 'page' : 'false');
+  $('#tab-author').setAttribute('aria-current', S.view === 'author' ? 'page' : 'false');
+  if (S.view === 'archive') renderArchive();
+  else if (S.view === 'author') renderAuthor();
+  else if (S.view === 'mock') renderMock();
+  else if (S.view === 'exam') renderExam();
+  else if (S.view === 'review') renderReview();
+}
+function currentTheme() {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function syncThemeBtn() { $('#theme-btn').innerHTML = currentTheme() === 'dark' ? ic('sun') + ' Light' : ic('moon') + ' Dark'; }
+function toggleTheme() {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; store.set('ppa.theme', next); syncThemeBtn();
+}
+
+/* =====================================================================
+   5. ARCHIVE: filters, list, viewer drawer
+   ===================================================================== */
+const SESSION_FILTERS = [
+  { v: 'May/June', t: 'May/June (Cambridge)', f: p => p.session === 'May/June' },
+  { v: 'Oct/Nov', t: 'Oct/Nov (Cambridge)', f: p => p.session === 'Oct/Nov' },
+  { v: 'IB May', t: 'May (IB)', f: p => p.cur === 'ib' && p.session.startsWith('May') },
+  { v: 'IB Nov', t: 'November (IB)', f: p => p.cur === 'ib' && p.session === 'November' },
+  { v: 'TZ1', t: 'Time zone 1 (TZ1)', f: p => p.session.endsWith('TZ1') },
+  { v: 'TZ2', t: 'Time zone 2 (TZ2)', f: p => p.session.endsWith('TZ2') }
+];
+function filteredPapers() {
+  const f = S.f, toks = f.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const eras = [...f.era].map(k => ERAS.find(e => e.key === k));
+  const sess = SESSION_FILTERS.find(s => s.v === f.session);
+  let r = PAPERS.filter(p =>
+    (!f.cur.size || f.cur.has(p.cur)) && (!f.sub.size || f.sub.has(p.sub)) &&
+    (!eras.length || eras.some(e => p.year >= e.from && p.year <= e.to)) &&
+    (!sess || sess.f(p)) && (!f.paper || String(p.paper) === f.paper) && (!f.pdf || p.qp || p.ms) &&
+    toks.every(t => p._hay.includes(t)));
+  const by = { new: (a, b) => b.year - a.year || a.code.localeCompare(b.code), old: (a, b) => a.year - b.year || a.code.localeCompare(b.code), code: (a, b) => a.code.localeCompare(b.code) };
+  return r.sort(by[f.sort]);
+}
+function activeFilterCount() { const f = S.f; return f.cur.size + f.sub.size + f.era.size + (f.session ? 1 : 0) + (f.paper ? 1 : 0) + (f.q ? 1 : 0) + (f.pdf ? 1 : 0); }
+const chipBtn = (act, v, label, on) => `<button type="button" class="chip" data-action="${act}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+
+function renderArchive() {
+  const f = S.f, nQ = QUESTIONS.length;
+  app.innerHTML = `
+  <div class="wrap archive">
+    <details class="filters" id="filters">
+      <summary><span>Filters${activeFilterCount() ? ` <span class="tag acc">${activeFilterCount()} active</span>` : ''}</span><span class="muted" style="font-size:12px">tap to toggle</span></summary>
+      <div class="body">
+        <div class="field"><label class="lbl" for="q">Search</label>
+          <div class="searchbox">${ic('search')}<input id="q" class="input" type="search" placeholder="Code, topic, year…" value="${esc(f.q)}" autocomplete="off"></div>
+          <span class="muted" style="font-size:12px">Press <span class="kbd">/</span> to jump here</span></div>
+        <div class="field"><span class="lbl">Curriculum</span><div class="chips">${Object.entries(CUR).map(([k, v]) => chipBtn('f-cur', k, v.short, f.cur.has(k))).join('')}</div></div>
+        <div class="field"><span class="lbl">Subject</span><div class="chips">${Object.entries(SUB).map(([k, v]) => chipBtn('f-sub', k, v, f.sub.has(k))).join('')}</div></div>
+        <div class="field"><span class="lbl">Year / era</span><div class="chips">${ERAS.map(e => chipBtn('f-era', e.key, e.label, f.era.has(e.key))).join('')}</div></div>
+        <div class="field"><label class="lbl" for="f-session">Session</label>
+          <select id="f-session" class="input" data-f="session"><option value="">All sessions</option>${SESSION_FILTERS.map(s => `<option value="${s.v}" ${f.session === s.v ? 'selected' : ''}>${s.t}</option>`).join('')}</select></div>
+        <div class="field"><label class="lbl" for="f-paper">Paper</label>
+          <select id="f-paper" class="input" data-f="paper"><option value="">All papers</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${f.paper === String(n) ? 'selected' : ''}>Paper ${n}</option>`).join('')}</select></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="f-pdf" ${f.pdf ? 'checked' : ''}> Only papers with uploaded PDFs</label>
+        <div class="field"><label class="lbl" for="f-sort">Sort</label>
+          <select id="f-sort" class="input" data-f="sort"><option value="new" ${f.sort === 'new' ? 'selected' : ''}>Newest first</option><option value="old" ${f.sort === 'old' ? 'selected' : ''}>Oldest first</option><option value="code" ${f.sort === 'code' ? 'selected' : ''}>Paper code</option></select></div>
+        <button type="button" class="btn" data-action="f-reset">Reset filters</button>
+      </div>
+    </details>
+    <section aria-label="Papers">
+      <p class="notice"><b>Demo catalogue.</b> Paper records are generated placeholders: codes follow each board's pattern but are not checked against real series. The ${nQ} sample questions are original practice items written for this tool, not reproductions of past papers. Editors can attach the real question paper and mark scheme PDFs to any paper in the Author tab.</p>
+      <div class="resultbar"><h2 id="count"></h2><span class="muted" id="countsub"></span></div>
+      <div class="plist" id="plist"></div>
+      <div style="margin-top:14px;text-align:center" id="more"></div>
+    </section>
+  </div>`;
+  $('#filters').open = matchMedia('(min-width: 900px)').matches;
+  renderResults();
+}
+function renderResults() {
+  const list = filteredPapers(), shown = list.slice(0, S.shown);
+  $('#count').textContent = `${list.length.toLocaleString()} paper${list.length === 1 ? '' : 's'}`;
+  $('#countsub').textContent = `${YEAR_MIN}–${YEAR_MAX} · ${QUESTIONS.length} sample questions`;
+  $('#plist').innerHTML = shown.length ? shown.map(p => {
+    const n = (QBYPAPER[p.id] || []).length;
+    return `<button type="button" class="paper" data-action="open-paper" data-id="${p.id}">
+      <span class="p-code">${esc(p.code)}</span>
+      <span class="p-meta">${esc(CUR[p.cur].short)} · ${esc(SUB[p.sub])} · ${p.year} · ${esc(p.session)} · Paper ${p.paper}</span>
+      <span class="p-tags">${p.qp || p.ms ? `<span class="tag acc">${p.qp && p.ms ? 'QP + MS PDF' : p.qp ? 'QP PDF' : 'MS PDF'}</span>` : ''}${n ?`<span class="tag ok">${n} sample question${n > 1 ? 's' : ''}</span>` : '<span class="tag">Illustrative sample</span>'}</span></button>`;
+  }).join('') : '<div class="empty">No papers match these filters. Try removing one.</div>';
+  $('#more').innerHTML = list.length > shown.length ? `<button type="button" class="btn" data-action="more">Show 30 more (${(list.length - shown.length).toLocaleString()} left)</button>` : '';
+}
+
+/** The viewer shows linked records; if a paper has none, it shows two illustrative questions of the same subject. */
+function questionsForPaper(p) {
+  const own = QBYPAPER[p.id];
+  if (own && own.length) return { list: own, illustrative: false };
+  const pool = QUESTIONS.filter(q => q.cur === p.cur && q.sub === p.sub);
+  const h = hash(p.id), a = h % pool.length, b = (a + 1 + (h >> 4) % (pool.length - 1)) % pool.length;
+  return { list: a === b ? [pool[a]] : [pool[a], pool[b]], illustrative: true };
+}
+function msTable(q, title) {
+  return `<div class="ms"><h4><span>${title}</span><span>${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span></h4>
+    ${q.ms.map(([c, t]) => `<div class="msrow"><span class="mcode ${esc(c.replace(/[^A-Z]/g, '')[0] || 'M')}">${esc(c)}</span><span>${esc(t)}</span></div>`).join('')}</div>
+    ${q.cap ? `<p class="muted" style="font-size:13px;margin-top:6px">Maximum ${q.cap} marks. Award any ${q.cap} correct points.</p>` : ''}`;
+}
+function openViewer(id, opener) {
+  S.viewer = { id, qi: 0, ms: false, opener: opener || null };
+  renderViewer();
+  $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on');
+  setTimeout(() => { const b = $('#drawer [data-action="close-drawer"]'); if (b) b.focus(); }, 30);
+}
+function closeViewer() {
+  $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#scrim').classList.remove('on');
+  if (S.viewer.opener && document.contains(S.viewer.opener)) S.viewer.opener.focus();
+  S.viewer.id = null;
+}
+function renderViewer() {
+  const v = S.viewer, p = PAPER_BY_ID[v.id]; if (!p) return;
+  const { list, illustrative } = questionsForPaper(p), q = list[Math.min(v.qi, list.length - 1)];
+  const link = (u, t) => u ? `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<button class="btn sm" type="button" disabled title="Set PAPERS[].${t.includes('Mark') ? 'ms' : 'qp'} to a PDF URL">${t} (not linked)</button>`;
+  $('#drawer').innerHTML = `
+    <header><div class="t"><h3 id="drawer-title" class="mono" style="font-size:1.05rem">${esc(p.code)}</h3>
+      <p class="muted" style="font-size:13px">${esc(CUR[p.cur].label)} · ${esc(SUB[p.sub])} · ${p.year} ${esc(p.session)} · Paper ${p.paper}</p></div>
+      <button type="button" class="btn ghost sm" data-action="close-drawer" aria-label="Close viewer">${ic('close')} Esc</button></header>
+    <div class="scroll">
+      <div class="chips">${link(p.qp, 'Question paper PDF')}${link(p.ms, 'Mark scheme PDF')}</div>
+      ${illustrative ? '<p class="notice">No record is linked to this paper yet, so this shows an illustrative sample question from the same subject. Link records by matching a question\'s year, session and paper to this one.</p>' : ''}
+      ${list.length > 1 ? `<div class="qtabs" role="tablist">${list.map((x, i) => `<button type="button" role="tab" class="chip" aria-pressed="${i === v.qi}" data-action="v-q" data-v="${i}">Question ${i + 1}</button>`).join('')}</div>` : ''}
+      <article class="card">
+        <div class="qhead"><span class="qno">Question ${list.indexOf(q) + 1}</span><span class="tag acc">${esc(q.topic)}</span><span class="marks">[${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}]</span></div>
+        <div class="stem" id="v-stem">${fmt(q.stem)}</div>
+      </article>
+      <button type="button" class="switch" role="switch" aria-checked="${v.ms}" data-action="v-ms"><span class="trk"></span><span>${v.ms ? 'Mark scheme shown' : 'Show mark scheme'}</span></button>
+      ${v.ms ? `${msTable(q, 'Mark scheme')}
+        <div class="lbox"><h4>Examiner notes</h4><ul>${q.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+        <details class="sol"><summary>Worked solution</summary><div class="lbox"><ol>${q.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></details>` : ''}
+    </div>`;
+  typeset($('#drawer'));
+}
+
+/* =====================================================================
+   6. MOCK TEST BUILDER
+   ===================================================================== */
+const eraRange = m => m.era === 'custom' ? [clamp(+m.from || YEAR_MIN, YEAR_MIN, YEAR_MAX), clamp(+m.to || YEAR_MAX, YEAR_MIN, YEAR_MAX)] : (() => { const e = ERA_PRESETS.find(x => x.v === m.era); return [e.from, e.to]; })();
+/** Questions that match curriculum, subject and topic scope (ignoring the era). */
+function basePool(m = S.mock) { return QUESTIONS.filter(q => (m.cur === 'any' || q.cur === m.cur) && (m.sub === 'any' || q.sub === m.sub) && (!m.topics.size || m.topics.has(q.topic))); }
+function eraPool(m = S.mock) { const [a, b] = eraRange(m), lo = Math.min(a, b), hi = Math.max(a, b); return basePool(m).filter(q => q.year >= lo && q.year <= hi); }
+/** Random selection without duplicates. Falls back to other years only if the option is on. */
+function reroll() {
+  const m = S.mock, base = basePool(m), inEra = eraPool(m);
+  const want = m.count === 'full' ? Math.min(20, m.topUp ? base.length : inEra.length) : m.count;
+  let picked = shuffle(inEra).slice(0, want);
+  if (picked.length < want && m.topUp) { const have = new Set(picked.map(q => q.id)); picked = picked.concat(shuffle(base.filter(q => !have.has(q.id))).slice(0, want - picked.length)); }
+  m.picked = picked.map(q => q.id); m.shortfall = Math.max(0, (m.count === 'full' ? picked.length : want) - picked.length);
+  m.requested = want;
+}
+const pickedQs = () => S.mock.picked.map(id => Q_BY_ID[id]);
+const totalMarks = qs => qs.reduce((s, q) => s + marksOf(q), 0);
+const suggestedMin = marks => Math.max(5, Math.ceil(marks * 1.5));
+function durationMs() { const m = S.mock; if (m.timer === 'demo') return 30000; if (m.timer === 'custom') return clamp(+m.minutes || 1, 1, 300) * 60000; return suggestedMin(totalMarks(pickedQs())) * 60000; }
+function durLabel(ms) { return ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60000)} min`; }
+const clock = ms => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+function renderMock() {
+  const m = S.mock, base = basePool(), topics = [...new Set(base.map(q => q.topic))].sort();
+  if (!m.picked.length && !m.pickedOnce) { reroll(); m.pickedOnce = true; }
+  const allTopics = [...new Set(QUESTIONS.filter(q => (m.cur === 'any' || q.cur === m.cur) && (m.sub === 'any' || q.sub === m.sub)).map(q => q.topic))].sort();
+  const sugg = suggestedMin(totalMarks(pickedQs()));
+  app.innerHTML = `
+  <div class="wrap mock">
+    <div>
+      <h1>Build a mock paper</h1>
+      <p class="muted">Pick what to practise. Questions are drawn at random with no repeats, then timed. The mark scheme stays locked until the timer ends or you submit.</p>
+      <div class="sect"><span class="lbl">Curriculum</span><div class="seg">
+        ${[['any', 'Any']].concat(Object.entries(CUR).map(([k, v]) => [k, v.short])).map(([k, t]) => chipBtn('m-cur', k, t, m.cur === k)).join('')}</div></div>
+      <div class="sect"><span class="lbl">Subject</span><div class="seg">
+        ${[['any', 'Mixed (all subjects)']].concat(Object.entries(SUB)).map(([k, t]) => chipBtn('m-sub', k, t, m.sub === k)).join('')}</div></div>
+      <div class="sect"><span class="lbl">Targeted topics <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">(optional, leave empty for all)</span></span>
+        <div class="seg topics">${allTopics.map(t => chipBtn('m-topic', t, t, m.topics.has(t))).join('')}</div></div>
+      <div class="sect"><span class="lbl">Number of questions</span><div class="seg">
+        ${[5, 10, 15, 'full'].map(n => chipBtn('m-count', n, n === 'full' ? 'Full length' : n + ' questions', m.count === n)).join('')}</div></div>
+      <div class="sect"><label class="lbl" for="m-era">Syllabus era</label>
+        <select id="m-era" class="input" style="max-width:320px">${ERA_PRESETS.map(e => `<option value="${e.v}" ${m.era === e.v ? 'selected' : ''}>${e.t}</option>`).join('')}</select>
+        ${m.era === 'custom' ? `<div class="seg" style="align-items:center"><label class="sr" for="m-from">From year</label><input id="m-from" class="input" type="number" min="${YEAR_MIN}" max="${YEAR_MAX}" value="${m.from}" style="width:110px"><span>to</span><label class="sr" for="m-to">To year</label><input id="m-to" class="input" type="number" min="${YEAR_MIN}" max="${YEAR_MAX}" value="${m.to}" style="width:110px"></div>` : ''}
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="m-topup" ${m.topUp ? 'checked' : ''}> Fill any shortfall with questions from other years</label></div>
+      <div class="sect"><span class="lbl">Timer</span><div class="seg" style="align-items:center">
+        ${chipBtn('m-timer', 'suggested', `Suggested (${sugg} min)`, m.timer === 'suggested')}
+        ${chipBtn('m-timer', 'custom', 'Custom', m.timer === 'custom')}
+        ${chipBtn('m-timer', 'demo', 'Quick demo 30 s', m.timer === 'demo')}
+        ${m.timer === 'custom' ? `<label class="sr" for="m-min">Minutes</label><input id="m-min" class="input" type="number" min="1" max="300" value="${m.minutes}" style="width:90px"><span class="muted">minutes</span>` : ''}</div>
+        <p class="muted" style="font-size:13px">Suggested time is 1.5 minutes per mark. The 30-second demo lets you see the warning, critical and unlock states quickly.</p></div>
+    </div>
+    <aside class="sum"><div class="card" id="mock-summary"></div></aside>
+  </div>`;
+  renderMockSummary();
+}
+function renderMockSummary() {
+  const m = S.mock, qs = pickedQs(), marks = totalMarks(qs), pool = eraPool(), base = basePool();
+  const hist = store.get('ppa.attempts', []);
+  $('#mock-summary').innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${pool.length}</b><span>in era pool</span></div>
+      <div class="stat"><b>${pool.reduce((s, q) => s + marksOf(q), 0)}</b><span>marks in pool</span></div>
+      <div class="stat"><b>${base.length}</b><span>all years</span></div></div>
+    <div><div class="qhead" style="margin:0 0 6px"><h3 style="font-size:1.05rem">Your paper</h3><span class="marks">${qs.length} questions · ${marks} marks · ${qs.length ? durLabel(durationMs()) : '–'}</span></div>
+      ${m.shortfall ? `<p class="notice" style="margin-bottom:8px">Only ${qs.length} of ${m.requested} requested questions are available${m.topUp ? '' : ' in this era. Turn on the shortfall option to top up from other years'}.</p>` : ''}
+      ${qs.length ? `<ol class="qlist">${qs.map((q, i) => `<li><span><span class="n">${i + 1}</span>${esc(q.topic)} <span class="muted">· ${esc(SUB[q.sub])}</span></span><span class="marks">${marksOf(q)}</span></li>`).join('')}</ol>` : '<p class="muted">No questions match. Widen the era or clear the topics.</p>'}</div>
+    <div class="seg"><button type="button" class="btn" data-action="reroll">${ic('dice')} Re-roll</button>
+      <button type="button" class="btn primary" data-action="start" ${qs.length ? '' : 'disabled'}>${ic('clock')} Start timed paper</button></div>
+    ${hist.length ? `<div><span class="lbl">Recent attempts on this device</span><ul class="qlist" style="margin-top:6px">${hist.slice(0, 5).map(h => `<li><span>${esc(new Date(h.t).toLocaleDateString())} · ${h.n} Qs</span><span class="marks">${h.raw}/${h.max} · ${h.pct}% · ${esc(h.band)}</span></li>`).join('')}</ul></div>` : ''}`;
+}
+
+/* =====================================================================
+   7. EXAM MODE
+   ===================================================================== */
+function startExam() {
+  const qs = pickedQs(); if (!qs.length) return;
+  const dur = durationMs();
+  S.exam = {
+    qs, dur, endsAt: Date.now() + dur, remaining: dur, paused: false, idx: 0, started: Date.now(), reason: null,
+    flags: { w60: false, w15: false },
+    ans: Object.fromEntries(qs.map(q => [q.id, { text: '', num: '', flag: false }]))
+  };
+  S.review = null; S.view = 'exam'; render(); window.scrollTo(0, 0);
+  clearInterval(startExam.t); startExam.t = setInterval(tick, 250);
+  announce(`Exam started. ${qs.length} questions, ${durLabel(dur)}.`);
+}
+function tick() {
+  const e = S.exam; if (!e || S.view !== 'exam' || e.paused) return;
+  e.remaining = Math.max(0, e.endsAt - Date.now());
+  updateTimer();
+  if (e.remaining <= 0) finishExam('time');
+}
+function updateTimer() {
+  const e = S.exam, el = $('#timer'); if (!el) return;
+  $('#tclock').textContent = clock(e.remaining);
+  const st = e.remaining <= 15000 ? 'crit' : e.remaining <= 60000 ? 'warn' : '';
+  el.className = 'timer ' + st + (e.paused ? ' paused' : '');
+  if (e.remaining <= 60000 && !e.flags.w60) { e.flags.w60 = true; announce('One minute left.'); }
+  if (e.remaining <= 15000 && !e.flags.w15) { e.flags.w15 = true; announce('Fifteen seconds left.'); }
+}
+const isAnswered = a => a.text.trim() !== '' || a.num.trim() !== '';
+function renderExam() {
+  const e = S.exam, marks = totalMarks(e.qs);
+  app.innerHTML = `
+  <div class="exambar"><div class="wrap in">
+    <div class="ttl"><b>Mock paper</b><div class="muted" style="font-size:13px">${e.qs.length} questions · ${marks} marks</div></div>
+    <div class="timer" id="timer" role="timer" aria-label="Time remaining">${ic('clock')}<span id="tclock">--:--</span><small>left</small></div>
+    <div class="seg"><button type="button" class="btn" data-action="pause" id="pausebtn"></button>
+      <button type="button" class="btn primary" data-action="submit-dlg">Submit</button></div>
+  </div></div>
+  <div class="wrap exam">
+    <nav class="palette" aria-label="Question navigation"><span class="lbl">Questions</span><div class="pgrid" id="pgrid" style="margin-top:8px"></div>
+      <div class="legend"><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>Answered</span><span><i style="background:var(--surface)"></i>Unanswered</span><span><i style="background:var(--mark);border-color:var(--mark)"></i>Flagged for review</span></div></nav>
+    <section id="qpanel" aria-live="off"></section>
+  </div>`;
+  renderPalette(); renderQuestionPanel(); updateTimer(); syncPauseBtn();
+}
+function syncPauseBtn() { const e = S.exam, b = $('#pausebtn'); if (b) b.innerHTML = e.paused ? ic('play') + ' Resume' : ic('pause') + ' Pause'; }
+function renderPalette() {
+  const e = S.exam;
+  $('#pgrid').innerHTML = e.qs.map((q, i) => {
+    const a = e.ans[q.id], st = [isAnswered(a) ? 'answered' : 'unanswered', a.flag ? 'flagged' : ''].filter(Boolean).join(', ');
+    return `<button type="button" class="pn ${isAnswered(a) ? 'ans' : ''} ${a.flag ? 'fl' : ''} ${i === e.idx ? 'cur' : ''}" data-action="goto" data-v="${i}" aria-label="Question ${i + 1}, ${st}" ${i === e.idx ? 'aria-current="true"' : ''}>${i + 1}</button>`;
+  }).join('');
+}
+function renderQuestionPanel() {
+  const e = S.exam, q = e.qs[e.idx], a = e.ans[q.id], panel = $('#qpanel');
+  if (e.paused) {
+    panel.innerHTML = `<div class="card paused-box">${ic('pause')}<h3>Paused</h3><p class="muted">The question is hidden while the clock is stopped.</p><button type="button" class="btn primary" data-action="pause">${ic('play')} Resume</button></div>`;
+    return;
+  }
+  const unit = q.ans && q.ans.unit ? ` <span class="muted">(${esc(q.ans.unit)})</span>` : '';
+  panel.innerHTML = `<div class="card">
+      <div class="qhead"><span class="qno">Question ${e.idx + 1} <span class="muted" style="font-weight:400">of ${e.qs.length}</span></span><span class="marks">[${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}]</span>
+        <button type="button" class="btn sm flagbtn" style="margin-left:auto" data-action="flag" aria-pressed="${a.flag}" id="flagbtn">${ic('flag')} ${a.flag ? 'Flagged' : 'Flag for review'}</button></div>
+      <p class="muted" style="font-size:13px;margin-bottom:10px">${esc(CUR[q.cur].short)} · ${esc(SUB[q.sub])} · ${esc(q.topic)}</p>
+      <div class="stem" id="stem">${fmt(q.stem)}</div></div>
+    <div class="card" style="margin-top:12px;display:flex;flex-direction:column;gap:14px">
+      ${q.type === 'num' ? `<div class="field"><label class="lbl" for="a-num">${esc(q.ans.label || 'Final numerical answer')}${unit}</label>
+        <input id="a-num" class="input mono" style="max-width:240px" inputmode="decimal" autocomplete="off" data-field="num" value="${esc(a.num)}" placeholder="e.g. 12.5"></div>` : ''}
+      <div class="field"><label class="lbl" for="a-text">${q.type === 'num' ? 'Working' : 'Written response'}</label>
+        <textarea id="a-text" class="input" data-field="text" style="${q.type === 'long' ? 'min-height:220px' : ''}" placeholder="${q.type === 'num' ? 'Show each step. Method marks are awarded for working.' : 'Write your answer here.'}">${esc(a.text)}</textarea></div>
+      <div class="lockline">${ic('lock')}<span>The mark scheme, worked solution and examiner tips are locked. They open when the timer ends or you submit.</span></div>
+    </div>
+    <div class="qnav" style="margin-top:12px">
+      <button type="button" class="btn" data-action="prev" ${e.idx === 0 ? 'disabled' : ''}>${ic('left')} Previous <span class="kbd">Alt+B</span></button>
+      <button type="button" class="btn" data-action="next" ${e.idx === e.qs.length - 1 ? 'disabled' : ''}>Next ${ic('right')} <span class="kbd">Alt+N</span></button></div>`;
+  typeset($('#stem'));
+}
+function examGoto(i) { const e = S.exam; if (!e || e.paused) return; e.idx = clamp(i, 0, e.qs.length - 1); renderPalette(); renderQuestionPanel(); window.scrollTo({ top: 0 }); }
+function toggleFlag() {
+  const e = S.exam; if (!e || e.paused) return; const a = e.ans[e.qs[e.idx].id]; a.flag = !a.flag;
+  const b = $('#flagbtn'); if (b) { b.setAttribute('aria-pressed', a.flag); b.innerHTML = ic('flag') + (a.flag ? ' Flagged' : ' Flag for review'); }
+  renderPalette(); announce(a.flag ? 'Flagged for review' : 'Flag removed');
+}
+function togglePause() {
+  const e = S.exam; if (!e || S.view !== 'exam') return;
+  if (e.paused) { e.paused = false; e.endsAt = Date.now() + e.remaining; } else { e.remaining = Math.max(0, e.endsAt - Date.now()); e.paused = true; }
+  syncPauseBtn(); updateTimer(); renderQuestionPanel(); announce(e.paused ? 'Paused' : 'Resumed');
+}
+function submitDialog() {
+  const e = S.exam; if (!e) return;
+  const ans = e.qs.filter(q => isAnswered(e.ans[q.id])).length, fl = e.qs.filter(q => e.ans[q.id].flag).length;
+  openModal(`<h3 id="mt">Submit this paper?</h3>
+    <dl class="kv"><dt>Answered</dt><dd>${ans} of ${e.qs.length}</dd><dt>Unanswered</dt><dd>${e.qs.length - ans}</dd><dt>Flagged</dt><dd>${fl}</dd><dt>Time left</dt><dd>${clock(e.remaining)}</dd></dl>
+    <p class="muted" style="font-size:14px">Submitting locks your answers and unlocks every mark scheme. You cannot return to the exam.</p>
+    <div class="acts"><button type="button" class="btn danger" data-action="abandon">Abandon test</button><button type="button" class="btn" data-action="close-modal">Keep working</button><button type="button" class="btn primary" data-action="submit">Submit and review</button></div>`);
+}
+/** Single exit from exam mode: locks editing and unlocks the mark scheme by switching to the review view. */
+function finishExam(reason) {
+  const e = S.exam; if (!e || S.view !== 'exam') return;
+  clearInterval(startExam.t); closeModal();
+  if (!e.paused) e.remaining = Math.max(0, e.endsAt - Date.now());
+  e.reason = reason; e.finished = Date.now();
+  S.review = { checks: Object.fromEntries(e.qs.map(q => [q.id, q.ms.map(() => false)])), filter: 'all', id: 'a' + e.finished };
+  S.view = 'review'; render(); window.scrollTo(0, 0);
+  announce(reason === 'time' ? 'Time is up. Answers locked and mark schemes unlocked.' : 'Submitted. Mark schemes unlocked.');
+}
+function abandonExam() { clearInterval(startExam.t); closeModal(); S.exam = null; S.review = null; go('mock'); }
+
+/* =====================================================================
+   8. REVIEW + SELF-GRADING
+   ===================================================================== */
+const qScore = q => Math.min(marksOf(q), q.ms.reduce((s, m, i) => s + (S.review.checks[q.id][i] ? weight(m[0]) : 0), 0));
+function fullChecks(q) { let run = 0; return q.ms.map(m => { const w = weight(m[0]); if (run + w <= marksOf(q)) { run += w; return true; } return false; }); }
+function parseNum(s) { const n = parseFloat(String(s).replace(/[−–]/g, '-').replace(/[,\s]/g, '')); return Number.isFinite(n) ? n : null; }
+function numCheck(q, a) {
+  if (!q.ans) return null;
+  const n = parseNum(a.num);
+  if (n === null) return { ok: false, msg: `No numerical answer entered. Expected ${q.ans.v}${q.ans.unit ? ' ' + q.ans.unit : ''}.` };
+  const ok = Math.abs(n - q.ans.v) <= q.ans.tol + 1e-9;
+  return { ok, msg: ok ? `Your answer ${a.num} matches the expected ${q.ans.v}${q.ans.unit ? ' ' + q.ans.unit : ''}.` : `Your answer ${a.num} differs from the expected ${q.ans.v}${q.ans.unit ? ' ' + q.ans.unit : ''}.` };
+}
+function gradeInfo() {
+  const e = S.exam, counts = {}; e.qs.forEach(q => counts[q.cur] = (counts[q.cur] || 0) + 1);
+  const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]), cur = ranked[0][0], mixed = ranked.length > 1;
+  const raw = e.qs.reduce((s, q) => s + qScore(q), 0), max = totalMarks(e.qs), pct = max ? Math.round(raw / max * 1000) / 10 : 0;
+  const band = (GRADE_BANDS[cur].find(([, min]) => pct >= min) || [GRADE_FLOOR[cur]])[0];
+  return { cur, mixed, raw, max, pct, band };
+}
+function summaryHTML() {
+  const g = gradeInfo(), e = S.exam, used = e.reason === 'time' ? e.dur : Math.max(0, e.dur - e.remaining);
+  const ticks = GRADE_BANDS[g.cur].map(([b, min]) => `<span class="tick" style="left:${min}%"><b>${esc(b)}</b></span>`).join('');
+  return `<div><span class="lbl">Raw score</span><div class="big" id="s-raw">${g.raw}<small> / ${g.max}</small></div></div>
+    <div><span class="lbl">Percentage</span><div class="big" id="s-pct">${g.pct}<small>%</small></div></div>
+    <div><span class="lbl">Estimated band</span><div class="band" id="s-band">${esc(g.band)}</div></div>
+    <div><span class="lbl">Time used</span><div class="big" style="font-size:1.4rem">${clock(used)}<small> / ${clock(e.dur)}</small></div></div>
+    <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${g.pct}%"></div>${ticks}</div>`;
+}
+function renderReview() {
+  const e = S.exam, r = S.review, g = gradeInfo();
+  const answered = e.qs.filter(q => isAnswered(e.ans[q.id])).length;
+  app.innerHTML = `<div class="wrap review">
+    <div class="banner ${e.reason === 'time' ? 't' : ''}">${ic('unlock')}<div><b>${e.reason === 'time' ? 'Time expired.' : 'Paper submitted.'}</b> Answers are locked and every mark scheme is unlocked. Tick the marks you earned to build your score.</div></div>
+    <div class="card score" id="score">${summaryHTML()}</div>
+    <p class="muted" style="font-size:13px" id="gradenote">Band uses illustrative ${esc(CUR[g.cur].short)} thresholds${g.mixed ? ' (this paper mixes curricula, so the majority one is used)' : ''}. Real boundaries change every series.</p>
+    <div class="seg">${[['all', 'All questions'], ['gaps', 'Marks missing'], ['flag', 'Flagged'], ['blank', 'Unanswered']].map(([k, t]) => chipBtn('r-filter', k, t, r.filter === k)).join('')}
+      <span style="flex:1"></span><button type="button" class="btn sm" data-action="copy">Copy summary</button><button type="button" class="btn sm" data-action="new-mock">New mock paper</button><button type="button" class="btn sm" data-action="go" data-v="archive">Back to archive</button></div>
+    <p class="muted" style="font-size:13px">${answered} of ${e.qs.length} answered · ${e.qs.filter(q => e.ans[q.id].flag).length} flagged</p>
+    <div id="rlist" class="rq"></div></div>`;
+  renderReviewList();
+}
+function renderReviewList() {
+  const e = S.exam, r = S.review;
+  const show = e.qs.map((q, i) => ({ q, i })).filter(({ q }) => {
+    const a = e.ans[q.id];
+    return r.filter === 'all' || (r.filter === 'gaps' && qScore(q) < marksOf(q)) || (r.filter === 'flag' && a.flag) || (r.filter === 'blank' && !isAnswered(a));
+  });
+  $('#rlist').innerHTML = show.length ? show.map(({ q, i }) => reviewCard(q, i)).join('') : '<div class="empty">Nothing in this view.</div>';
+  typeset($('#rlist'));
+}
+function reviewCard(q, i) {
+  const e = S.exam, a = e.ans[q.id], r = S.review, chk = numCheck(q, a), p = PAPER_BY_ID[paperId(q.cur, q.sub, q.year, q.session, q.paper)];
+  const resp = [a.num.trim() && `Answer: ${a.num}${q.ans && q.ans.unit ? ' ' + q.ans.unit : ''}`, a.text.trim()].filter(Boolean).join('\n\n');
+  return `<article class="card" id="rc-${q.id}" data-q="${q.id}"><div class="qhead"><span class="qno">Question ${i + 1}</span><span class="tag acc">${esc(q.topic)}</span>
+      <span class="tag">${esc(CUR[q.cur].short)} · ${esc(SUB[q.sub])}</span><span class="tag mono">${p ? esc(p.code) : q.year}</span>${a.flag ? `<span class="tag" style="color:var(--mark)">${ic('flag')} Flagged</span>` : ''}
+      <span class="marks" style="margin-left:auto">[${marksOf(q)}]</span></div>
+    <div class="stem">${fmt(q.stem)}</div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
+      <div><span class="lbl">Your response</span><div class="resp ${resp ? '' : 'none'}" style="margin-top:6px">${resp ? esc(resp) : 'No response given.'}</div></div>
+      ${chk ? `<div class="check ${chk.ok ? 'good' : 'bad'}">${ic(chk.ok ? 'check' : 'close')}<span>${esc(chk.msg)}</span></div>` : ''}
+      <div class="ms"><h4><span>Mark scheme · tick marks you earned</span><span>${marksOf(q)} mark${marksOf(q) > 1 ? 's' : ''}</span></h4>
+        ${q.ms.map(([c, t], k) => `<label class="msrow sg"><input type="checkbox" data-mark data-q="${q.id}" data-i="${k}" ${r.checks[q.id][k] ? 'checked' : ''}><span class="mcode ${esc(c.replace(/[^A-Z]/g, '')[0] || 'M')}">${esc(c)}</span><span>${esc(t)}</span></label>`).join('')}</div>
+      ${q.cap ? `<p class="muted" style="font-size:13px">Maximum ${q.cap} marks. Award any ${q.cap} correct points.</p>` : ''}
+      <div class="scoreline"><span class="v" id="sc-${q.id}">${qScore(q)} / ${marksOf(q)}</span>
+        <span class="seg"><button type="button" class="btn sm" data-action="mark-all" data-q="${q.id}">Full marks</button><button type="button" class="btn sm" data-action="mark-none" data-q="${q.id}">Zero</button></span></div>
+      <details class="sol"><summary>Step-by-step solution</summary><div class="lbox"><ol>${q.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></details>
+      <div class="lbox"><h4>Examiner tips</h4><ul>${q.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      ${p && (p.ms || p.qp) ? `<div class="seg">${p.ms ? `<a class="btn sm" href="${esc(p.ms)}" target="_blank" rel="noopener">Official mark scheme PDF</a>` : ''}${p.qp ? `<a class="btn sm" href="${esc(p.qp)}" target="_blank" rel="noopener">Question paper PDF</a>` : ''}</div>` : ''}
+    </div></article>`;
+}
+/** Updates the score widgets in place so the page does not jump while ticking. */
+function refreshScores(qid) {
+  const q = Q_BY_ID[qid]; if (q && $('#sc-' + qid)) $('#sc-' + qid).textContent = `${qScore(q)} / ${marksOf(q)}`;
+  $('#score').innerHTML = summaryHTML(); saveAttemptSoon();
+}
+function saveAttemptSoon() {
+  clearTimeout(saveAttemptSoon.t);
+  saveAttemptSoon.t = setTimeout(() => {
+    if (!S.review) return; const g = gradeInfo(), h = store.get('ppa.attempts', []).filter(x => x.id !== S.review.id);
+    h.unshift({ id: S.review.id, t: Date.now(), n: S.exam.qs.length, raw: g.raw, max: g.max, pct: g.pct, band: g.band });
+    store.set('ppa.attempts', h.slice(0, 10));
+  }, 400);
+}
+function summaryText() {
+  const g = gradeInfo(), e = S.exam;
+  return [`Mock paper: ${e.qs.length} questions, ${g.max} marks`, `Score: ${g.raw}/${g.max} (${g.pct}%) · estimated band ${g.band}`, '',
+    ...e.qs.map((q, i) => `Q${i + 1} ${q.topic}: ${qScore(q)}/${marksOf(q)}`)].join('\n');
+}
+
+/* =====================================================================
+   9. MODALS
+   ===================================================================== */
+function openModal(html) {
+  $('#modal-root').innerHTML = `<div class="backdrop" data-action="close-modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">${html}</div></div>`;
+  const f = $('#modal-root .btn.primary') || $('#modal-root .btn'); if (f) f.focus();
+}
+function closeModal() { $('#modal-root').innerHTML = ''; }
+function helpModal() {
+  openModal(`<h3 id="mt">Keyboard shortcuts</h3>
+    <dl class="kv"><dt><span class="kbd">/</span></dt><dd>Focus search (archive)</dd><dt><span class="kbd">Esc</span></dt><dd>Close viewer or dialog</dd>
+    <dt><span class="kbd">Alt+N</span> / <span class="kbd">Alt+B</span></dt><dd>Next / previous question</dd><dt><span class="kbd">Alt+R</span></dt><dd>Flag for review</dd>
+    <dt><span class="kbd">Alt+P</span></dt><dd>Pause or resume</dd><dt><span class="kbd">Alt+S</span></dt><dd>Submit dialog</dd><dt><span class="kbd">?</span></dt><dd>This list</dd></dl>
+    <div class="acts"><button type="button" class="btn primary" data-action="close-modal">Close</button></div>`);
+}
+
+/* =====================================================================
+   10. EVENTS (delegated)
+   ===================================================================== */
+function toggleSet(set, v) { set.has(v) ? set.delete(v) : set.add(v); }
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-action]'); if (!el) return;
+  const act = el.dataset.action, v = el.dataset.v, m = S.mock;
+  switch (act) {
+    case 'go': go(v); break;
+    case 'theme': toggleTheme(); break;
+    case 'help': helpModal(); break;
+    case 'f-cur': toggleSet(S.f.cur, v); S.shown = 30; renderArchive(); break;
+    case 'f-sub': toggleSet(S.f.sub, v); S.shown = 30; renderArchive(); break;
+    case 'f-era': toggleSet(S.f.era, v); S.shown = 30; renderArchive(); break;
+    case 'f-reset': S.f = { q: '', cur: new Set(), sub: new Set(), era: new Set(), session: '', paper: '', sort: 'new', pdf: false }; S.shown = 30; renderArchive(); break;
+    case 'a-clear': S.author.qp = null; S.author.ms = null; setStatus(null); renderAuthor(); break;
+    case 'a-upload': authorUpload(); break;
+    case 'a-select': { const x = PAPER_BY_ID[el.dataset.id]; if (x) { Object.assign(S.author, { cur: x.cur, sub: x.sub, year: x.year, session: x.session, paper: x.paper, qp: null, ms: null, status: null }); renderAuthor(); window.scrollTo(0, 0); } break; }
+    case 'a-del': {
+      const key = el.dataset.id + ':' + el.dataset.k;
+      if (S.author.confirm !== key) { S.author.confirm = key; renderAuthorLibrary(); } else { S.author.confirm = null; authorRemove(el.dataset.id, el.dataset.k); }
+      break;
+    }
+    case 'a-cancel': S.author.confirm = null; renderAuthorLibrary(); break;
+    case 'more': S.shown += 30; renderResults(); break;
+    case 'open-paper': openViewer(el.dataset.id, el); break;
+    case 'close-drawer': closeViewer(); break;
+    case 'v-q': S.viewer.qi = +v; renderViewer(); break;
+    case 'v-ms': S.viewer.ms = !S.viewer.ms; renderViewer(); { const b = $('#drawer .switch'); if (b) b.focus(); } break;
+    case 'm-cur': m.cur = v; m.sub = 'any'; m.topics.clear(); reroll(); renderMock(); break;
+    case 'm-sub': m.sub = v; m.topics.clear(); reroll(); renderMock(); break;
+    case 'm-topic': toggleSet(m.topics, v); reroll(); renderMock(); break;
+    case 'm-count': m.count = v === 'full' ? 'full' : +v; reroll(); renderMock(); break;
+    case 'm-timer': m.timer = v; renderMock(); break;
+    case 'reroll': reroll(); renderMock(); break;
+    case 'start': startExam(); break;
+    case 'goto': examGoto(+v); break;
+    case 'prev': examGoto(S.exam.idx - 1); break;
+    case 'next': examGoto(S.exam.idx + 1); break;
+    case 'flag': toggleFlag(); break;
+    case 'pause': togglePause(); break;
+    case 'submit-dlg': submitDialog(); break;
+    case 'submit': finishExam('submit'); break;
+    case 'abandon': abandonExam(); break;
+    case 'close-modal': closeModal(); break;
+    case 'close-modal-bg': if (ev.target === el) closeModal(); break;
+    case 'r-filter': S.review.filter = v; renderReview(); break;
+    case 'mark-all': S.review.checks[el.dataset.q] = fullChecks(Q_BY_ID[el.dataset.q]); $$(`[data-mark][data-q="${el.dataset.q}"]`).forEach((c, i) => c.checked = S.review.checks[el.dataset.q][i]); refreshScores(el.dataset.q); break;
+    case 'mark-none': S.review.checks[el.dataset.q] = Q_BY_ID[el.dataset.q].ms.map(() => false); $$(`[data-mark][data-q="${el.dataset.q}"]`).forEach(c => c.checked = false); refreshScores(el.dataset.q); break;
+    case 'new-mock': S.exam = null; S.review = null; go('mock'); break;
+    case 'copy': {
+      const text = summaryText();
+      const fallback = () => openModal(`<h3 id="mt">Copy your summary</h3><textarea class="input" id="copybox" readonly style="min-height:200px">${esc(text)}</textarea><div class="acts"><button type="button" class="btn primary" data-action="close-modal">Done</button></div>`);
+      try { navigator.clipboard.writeText(text).then(() => toast('Summary copied'), () => { fallback(); const t = $('#copybox'); if (t) t.select(); }); } catch (e) { fallback(); const t = $('#copybox'); if (t) t.select(); }
+      break;
+    }
+  }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'q') { S.f.q = t.value; S.shown = 30; renderResults(); }
+  else if (t.dataset.field && S.exam && S.view === 'exam') { S.exam.ans[S.exam.qs[S.exam.idx].id][t.dataset.field] = t.value; renderPalette(); }
+  else if (t.id === 'm-min') { S.mock.minutes = t.value; renderMockSummary(); }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.dataset.f) { S.f[t.dataset.f] = t.value; S.shown = 30; renderResults(); }
+  else if (t.id === 'f-pdf') { S.f.pdf = t.checked; S.shown = 30; renderResults(); }
+  else if (t.dataset.a) { S.author[t.dataset.a] = ['year', 'paper'].includes(t.dataset.a) ? +t.value : t.value; if (t.dataset.a === 'cur' || t.dataset.a === 'sub') S.author.paper = 0; S.author.status = null; renderAuthor(); }
+  else if (t.dataset.pick) { pickFile(t.dataset.pick, t.files && t.files[0]); }
+  else if (t.id === 'm-era') { S.mock.era = t.value; reroll(); renderMock(); }
+  else if (t.id === 'm-from' || t.id === 'm-to') { S.mock[t.id === 'm-from' ? 'from' : 'to'] = clamp(+t.value || YEAR_MIN, YEAR_MIN, YEAR_MAX); reroll(); renderMock(); }
+  else if (t.id === 'm-topup') { S.mock.topUp = t.checked; reroll(); renderMock(); }
+  else if (t.dataset.mark !== undefined && S.review) { S.review.checks[t.dataset.q][+t.dataset.i] = t.checked; refreshScores(t.dataset.q); }
+});
+document.addEventListener('keydown', ev => {
+  const tag = (ev.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+  if (ev.key === 'Escape') { if ($('#modal-root').firstChild) closeModal(); else if (S.viewer.id) closeViewer(); return; }
+  if (S.view === 'exam' && ev.altKey) {
+    const map = { KeyN: () => examGoto(S.exam.idx + 1), KeyB: () => examGoto(S.exam.idx - 1), KeyR: toggleFlag, KeyP: togglePause, KeyS: submitDialog };
+    if (map[ev.code]) { ev.preventDefault(); map[ev.code](); }
+    return;
+  }
+  if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === '/' && S.view === 'archive') { ev.preventDefault(); const q = $('#q'); if (q) { $('#filters').open = true; q.focus(); } }
+  else if (ev.key === '?') { helpModal(); }
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['archive', 'mock', 'author'].includes(h) && ['archive', 'mock', 'author'].includes(S.view) && h !== S.view) go(h); });
+/* Drag and drop of PDFs onto the Author drop zones. Dropping anywhere else must not navigate the page away. */
+document.addEventListener('dragover', ev => { ev.preventDefault(); const z = ev.target.closest && ev.target.closest('.drop'); if (z) z.classList.add('over'); });
+document.addEventListener('dragleave', ev => { const z = ev.target.closest && ev.target.closest('.drop'); if (z) z.classList.remove('over'); });
+document.addEventListener('drop', ev => {
+  ev.preventDefault(); const z = ev.target.closest && ev.target.closest('.drop'); if (!z) return;
+  z.classList.remove('over'); if (!(CAP.assets && CAP.db)) return;
+  const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) pickFile(z.dataset.zone, f);
+});
+matchMedia('(min-width: 900px)').addEventListener('change', e => { const f = $('#filters'); if (f) f.open = e.matches; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* =====================================================================
+   10b. LIBRARY + AUTHOR PANEL
+   Uploaded PDFs live in the artifact's asset store (opaque ids). The index is the shared db
+   collection `papers/<paperId>`:
+     { paperId, qp, qpName, qpSize, ms, msName, msSize, updated }      (qp / ms = asset ids)
+   Everyone who opens the page reads the collection; only editors write it (rules set at publish).
+   applyLibrary() copies the ids onto PAPERS[].qp / .ms as /_blob/<id> links, so the viewer and
+   review screens need no other change. To use your own backend instead, replace initLibrary()
+   and authorUpload() / authorRemove() and keep setting PAPERS[].qp / .ms.
+   ===================================================================== */
+const LIB = {};
+const CAP = { db: null, assets: null, ready: false };
+const MAX_PDF = 32 * 1024 * 1024;
+const okId = s => typeof s === 'string' && /^[0-9a-f]{32}$/.test(s);
+const blobUrl = id => '/_blob/' + id;
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const kindName = k => k === 'qp' ? 'Question paper' : 'Mark scheme';
+
+function initLibrary() {
+  const c = window.claude;
+  if (!c || !c.use) { CAP.ready = true; return; }
+  const dbP = Promise.resolve(c.use('db')).then(db => {
+    CAP.db = db;
+    if (db) db.collection('papers').onSnapshot(applyLibrary, () => { /* terminal error: keep what is shown */ });
+  }, () => {});
+  const asP = Promise.resolve(c.use('assets')).then(a => { CAP.assets = a; }, () => {});
+  Promise.allSettled([dbP, asP]).then(() => { CAP.ready = true; if (S.view === 'author') renderAuthor(); });
+}
+function applyLibrary(snap) {
+  for (const id in LIB) { const p = PAPER_BY_ID[id]; if (p) { p.qp = null; p.ms = null; } delete LIB[id]; }
+  snap.docs.forEach(d => {
+    const x = d.data(); if (!x) return;
+    LIB[d.id] = x;
+    const p = PAPER_BY_ID[d.id];
+    if (p) { p.qp = okId(x.qp) ? blobUrl(x.qp) : null; p.ms = okId(x.ms) ? blobUrl(x.ms) : null; }
+  });
+  if (S.view === 'archive') renderResults();
+  if (S.viewer.id) renderViewer();
+  if (S.view === 'author' && !S.author.busy) renderAuthor();
+}
+function authorPaper() { const A = S.author; return PAPER_BY_ID[paperId(A.cur, A.sub, A.year, A.session, A.paper)]; }
+function fixAuthor() {
+  const A = S.author, ss = sessionsFor(A.cur, A.year).filter(s => !isCancelled(A.cur, A.year, s));
+  if (!ss.includes(A.session)) A.session = ss[0];
+  const ps = SPEC[A.cur][A.sub].papers; if (!ps.includes(+A.paper)) A.paper = ps[0]; A.paper = +A.paper;
+  return ss;
+}
+function setStatus(kind, msg) {
+  S.author.status = msg ? { kind, msg } : null;
+  const el = $('#a-status'); if (el) { el.className = 'status ' + (kind || ''); el.textContent = msg || ''; el.hidden = !msg; }
+}
+function uploadError(e) {
+  const m = {
+    too_large: 'That file is over the 32 MB limit.', unsupported_type: 'Only PDF files can be attached.',
+    quota_or_state: 'File storage for this page is full. Remove a PDF you no longer need and try again.',
+    rate_limited: 'Too many uploads at once. Wait a moment and try again.', not_granted: 'You do not have permission to upload on this page.',
+    not_uploader: 'Only the person who uploaded that file can remove it.', store_unavailable: 'Storage is temporarily unavailable. Try again in a moment.',
+    quota_exceeded: 'The shared database for this page is full.'
+  };
+  return m[e && e.code] || 'Something went wrong. Try again.';
+}
+async function pickFile(k, file) {
+  if (!file) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return setStatus('err', 'Choose a PDF file.');
+  if (file.size > MAX_PDF) return setStatus('err', `That file is ${fmtSize(file.size)}. The limit is 32 MB.`);
+  let head = ''; try { head = await file.slice(0, 5).text(); } catch (e) { /* unreadable: fall through */ }
+  if (head !== '%PDF-') return setStatus('err', 'That file does not look like a PDF.');
+  S.author[k] = file; setStatus('', ''); renderAuthor();
+}
+function renderAuthor() {
+  if (!CAP.ready) { app.innerHTML = '<div class="wrap" style="padding-block:32px"><p class="muted">Checking what you can do on this page…</p></div>'; return; }
+  const A = S.author, ss = fixAuthor(), p = authorPaper(), can = !!(CAP.assets && CAP.db), dis = can ? '' : 'disabled';
+  const opt = (v, t, cur) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`;
+  const years = []; for (let y = YEAR_MAX; y >= YEAR_MIN; y--) years.push(y);
+  const ex = LIB[p.id] || {};
+  const zone = k => {
+    const f = A[k], cur = ex[k + 'Name'];
+    return `<label class="drop ${f ? 'has' : ''}" data-zone="${k}"><b>${kindName(k)} (PDF)</b>
+      <span class="muted" style="font-size:13px">${f ? 'Ready to upload' : 'Drop a PDF here or click to choose'}</span>
+      <span class="fn">${f ? esc(f.name) + ' · ' + fmtSize(f.size) : cur ? 'Current: ' + esc(cur) + ' (a new upload replaces it)' : ''}</span>
+      <input type="file" accept="application/pdf,.pdf" data-pick="${k}" ${dis} aria-label="Choose ${kindName(k).toLowerCase()} PDF"></label>`;
+  };
+  app.innerHTML = `<div class="wrap mock"><div>
+    <h1>Author panel</h1>
+    <p class="muted">Attach the real question paper and mark scheme PDFs to a paper. Everyone who opens this page sees them in the archive viewer. The mark scheme PDF is also linked from the review screen after a mock, never during one.</p>
+    ${can ? '' : '<p class="notice" style="margin-top:12px">Uploading is available to people who can edit this page. You can still open any uploaded PDF from the archive.</p>'}
+    <div class="sect"><span class="lbl">1. Choose the paper</span>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="a-cur">Curriculum</label><select id="a-cur" class="input" data-a="cur" ${dis}>${Object.entries(CUR).map(([k, v]) => opt(k, v.label, A.cur)).join('')}</select></div>
+        <div class="field"><label class="lbl" for="a-sub">Subject</label><select id="a-sub" class="input" data-a="sub" ${dis}>${Object.entries(SUB).map(([k, v]) => opt(k, v, A.sub)).join('')}</select></div>
+        <div class="field"><label class="lbl" for="a-year">Year</label><select id="a-year" class="input" data-a="year" ${dis}>${years.map(y => opt(y, y, A.year)).join('')}</select></div>
+        <div class="field"><label class="lbl" for="a-session">Session</label><select id="a-session" class="input" data-a="session" ${dis}>${ss.map(s => opt(s, s, A.session)).join('')}</select></div>
+        <div class="field"><label class="lbl" for="a-paper">Paper</label><select id="a-paper" class="input" data-a="paper" ${dis}>${SPEC[A.cur][A.sub].papers.map(n => opt(n, 'Paper ' + n, A.paper)).join('')}</select></div>
+      </div>
+      <div class="card" style="padding:12px"><div class="p-code">${esc(p.code)}</div>
+        <div class="muted" style="font-size:13px">${esc(CUR[p.cur].label)} · ${esc(SUB[p.sub])} · ${p.year} ${esc(p.session)} · Paper ${p.paper}</div>
+        <div class="seg" style="margin-top:8px"><span class="tag ${okId(ex.qp) ? 'ok' : ''}">Question paper ${okId(ex.qp) ? 'attached' : 'missing'}</span><span class="tag ${okId(ex.ms) ? 'ok' : ''}">Mark scheme ${okId(ex.ms) ? 'attached' : 'missing'}</span></div></div></div>
+    <div class="sect"><span class="lbl">2. Add the files</span>
+      <div class="grid2">${zone('qp')}${zone('ms')}</div>
+      <p class="muted" style="font-size:13px">PDF only, up to 32 MB each. Add one or both. A new file replaces the one already attached.</p>
+      <div class="status ${A.status ? A.status.kind : ''}" id="a-status" role="status" ${A.status ? '' : 'hidden'}>${A.status ? esc(A.status.msg) : ''}</div>
+      <div class="seg"><button type="button" class="btn primary" id="a-up" data-action="a-upload" ${can && !A.busy && (A.qp || A.ms) ? '' : 'disabled'}>${A.busy ? 'Uploading…' : 'Upload and attach'}</button>
+        <button type="button" class="btn" data-action="a-clear" ${A.qp || A.ms ? '' : 'disabled'}>Clear selection</button></div></div>
+    </div>
+    <aside class="sum"><div class="card"><div class="qhead" style="margin:0 0 4px"><h3 style="font-size:1.05rem">Library</h3><span class="marks" id="lib-count"></span></div>
+      <div id="meter" style="margin-bottom:10px"></div><div id="lib"></div></div></aside></div>`;
+  renderAuthorLibrary(); refreshMeter();
+}
+function renderAuthorLibrary() {
+  const box = $('#lib'); if (!box) return;
+  const can = !!(CAP.assets && CAP.db), rows = Object.entries(LIB).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0));
+  $('#lib-count').textContent = rows.length ? rows.length + (rows.length > 1 ? ' papers' : ' paper') : '';
+  if (!rows.length) { box.innerHTML = '<p class="muted">Nothing uploaded yet. Pick a paper, add its PDFs and they will be listed here.</p>'; return; }
+  box.innerHTML = rows.map(([id, x]) => {
+    const p = PAPER_BY_ID[id];
+    const line = k => {
+      if (!okId(x[k])) return '';
+      const asking = S.author.confirm === id + ':' + k;
+      return `<div class="fileline"><b>${k === 'qp' ? 'QP' : 'MS'}</b><a href="${blobUrl(x[k])}" target="_blank" rel="noopener">${esc(x[k + 'Name'] || 'PDF')}</a><span class="muted">${x[k + 'Size'] ? fmtSize(+x[k + 'Size']) : ''}</span>
+        ${can ? (asking ? `<button type="button" class="btn danger sm" data-action="a-del" data-id="${esc(id)}" data-k="${k}">Remove for everyone</button><button type="button" class="btn sm" data-action="a-cancel">Cancel</button>`
+          : `<button type="button" class="btn ghost sm" data-action="a-del" data-id="${esc(id)}" data-k="${k}">Remove</button>`) : ''}</div>`;
+    };
+    return `<div class="libitem"><div><span class="p-code">${esc(p ? p.code : id)}</span>${p ? `<div class="muted" style="font-size:13px">${esc(CUR[p.cur].short)} · ${esc(SUB[p.sub])} · ${p.year} ${esc(p.session)} · Paper ${p.paper}</div>` : ''}</div>${line('qp')}${line('ms')}
+      ${can && p ? `<div><button type="button" class="btn sm" data-action="a-select" data-id="${esc(id)}">Replace files</button></div>` : ''}</div>`;
+  }).join('');
+}
+async function refreshMeter() {
+  if (!$('#meter')) return;
+  if (!CAP.assets) { $('#meter').innerHTML = ''; return; }
+  try {
+    const { usage } = await CAP.assets.list(), pct = Math.min(100, usage.bytes / usage.maxBytes * 100), el = $('#meter');
+    if (el) el.innerHTML = `<div class="meter"><i style="width:${pct}%"></i></div><p class="muted" style="font-size:12.5px;margin-top:4px">${fmtSize(usage.bytes)} of ${fmtSize(usage.maxBytes)} used · ${usage.files} of ${usage.maxFiles} files</p>`;
+  } catch (e) { /* the meter is optional */ }
+}
+async function authorUpload() {
+  const A = S.author, p = authorPaper();
+  if (A.busy || !(A.qp || A.ms) || !CAP.assets || !CAP.db) return;
+  A.busy = true; const btn = $('#a-up'); if (btn) { btn.disabled = true; btn.textContent = 'Uploading…'; }
+  setStatus('', 'Uploading…');
+  const ref = CAP.db.doc('papers/' + p.id); let done = 0;
+  try {
+    const snap = await ref.get(), rec = snap.exists ? { ...snap.data() } : {};
+    rec.paperId = p.id;
+    for (const k of ['qp', 'ms']) {
+      const f = A[k]; if (!f) continue;
+      const up = await CAP.assets.upload(new Blob([f], { type: 'application/pdf' }), { type: 'application/pdf' });
+      const old = rec[k]; rec[k] = up.id; rec[k + 'Name'] = f.name; rec[k + 'Size'] = up.sizeBytes; rec.updated = Date.now();
+      await ref.set(rec); done++; A[k] = null;
+      if (okId(old) && old !== up.id) { try { await CAP.assets.delete(old); } catch (e) { /* the old file stays in storage; harmless */ } }
+    }
+    setStatus('ok', `Attached ${done} file${done > 1 ? 's' : ''} to ${p.code}.`);
+  } catch (e) { setStatus('err', uploadError(e)); }
+  A.busy = false; renderAuthor();
+}
+async function authorRemove(id, k) {
+  if (!CAP.assets || !CAP.db) return;
+  try {
+    const ref = CAP.db.doc('papers/' + id), snap = await ref.get(); if (!snap.exists) return;
+    const rec = { ...snap.data() }, assetId = rec[k];
+    delete rec[k]; delete rec[k + 'Name']; delete rec[k + 'Size']; rec.updated = Date.now();
+    if (!okId(rec.qp) && !okId(rec.ms)) await ref.delete(); else await ref.set(rec);
+    if (okId(assetId)) await CAP.assets.delete(assetId);
+    toast('File removed');
+  } catch (e) { setStatus('err', uploadError(e)); }
+  refreshMeter();
+}
+
+/* =====================================================================
+   11. BOOT
+   ===================================================================== */
+(function boot() {
+  const t = store.get('ppa.theme', null); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  syncThemeBtn();
+  try { const h = location.hash.slice(1); if (h === 'mock' || h === 'author') S.view = h; } catch (e) { /* ignore */ }
+  render();
+  initLibrary();
+})();
+</script>
+
+</body></html>
